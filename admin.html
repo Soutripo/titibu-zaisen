@@ -736,10 +736,11 @@ function opTrains(){
         let stops=t.stops;
         /* 7107・7207(土日運転)は三ヶ尻→武川止まり(7107 17:55→18:02、7207 18:56→19:03単機) */
         if(day!=='weekday'&&dir>0&&(String(t.no)==='7107'||String(t.no)==='7207')){
-          const mi=st.findIndex(x=>x&&String(x.n||'').replace(/\(貨\)$/,'')==='三ヶ尻');
+          let mi=st.findIndex(x=>x&&String(x.n||'').replace(/\(貨\)$/,'')==='三ヶ尻');
+          if(mi<0)mi=-101; /* 図表に三ヶ尻が無い場合は表示用ダミー番号 */
           const ti=st.findIndex(x=>x&&String(x.n||'').replace(/\(貨\)$/,'')==='武川');
           const tm=String(t.no)==='7107'?[1075,1082]:[1136,1143];
-          if(mi>=0&&ti>=0)stops=[[mi,tm[0],tm[0]],[ti,tm[1],tm[1]]];
+          if(ti>=0)stops=[[mi,tm[0],tm[0]],[ti,tm[1],tm[1]]];
         }
         map.set(key,{no:String(t.no),dir,time:stops[0][2],from:st[stops[0][0]]?st[stops[0][0]].n:'',to:st[stops[stops.length-1][0]]?st[stops[stops.length-1][0]].n:'',stops});
       }
@@ -787,13 +788,15 @@ function opRender(){
     thead.appendChild(sr);table.appendChild(thead);
     let order=st.map((s,i)=>i).sort((a,b)=>dir>0?b-a:a-b);
     const idxOf=name=>st.findIndex(s=>s&&String(s.n||'').replace(/\(貨\)$/,'')===name);
-    const mikajiri=idxOf('三ヶ尻'),miwa=idxOf('三輪');
+    let mikajiri=idxOf('三ヶ尻'),miwa=idxOf('三輪');
     order=order.filter(i=>i!==mikajiri&&i!==miwa);
+    if(mikajiri<0)mikajiri=-101;
+    if(miwa<0)miwa=-102;
     const rows=dir>0?[{i:mikajiri,n:'三ヶ尻'},...order.map(i=>({i,n:st[i].n})),{i:miwa,n:'三輪'}]
                      :[{i:miwa,n:'三輪'},...order.map(i=>({i,n:st[i].n})),{i:mikajiri,n:'三ヶ尻'}];
     for(const r of rows){
       const tr=mk('tr');tr.appendChild(mk('td','st',r.n));
-      for(const t of list)tr.appendChild(mk('td','tm',r.i>=0?opCellTime(t,r.i):'··'));
+      for(const t of list)tr.appendChild(mk('td','tm',opCellTime(t,r.i)));
       tbody.appendChild(tr);
     }
     table.appendChild(tbody);wrap.appendChild(table);host.appendChild(wrap);
