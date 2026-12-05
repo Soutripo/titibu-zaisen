@@ -549,6 +549,7 @@ async function opSync(){
     if(sig===OP.sig) return;
     OP.sig=sig;
     window.__OPSETTINGS=res.settings;
+    try{ const api=fd.contentWindow&&fd.contentWindow.__chichibu; if(api&&api.applyOpSettings)api.applyOpSettings(res.settings); }catch(_){}
     const fm=document.getElementById('fm');
     try{ fm&&fm.contentWindow&&fm.contentWindow.dispatchEvent(new Event('opsettings-changed')); }catch(_){}
   }catch(_){ /* 未対応・通信失敗のときは前回の内容のまま */ }
