@@ -801,14 +801,10 @@ function opRender(){
       th.appendChild(sel);sr.appendChild(th);
     }
     thead.appendChild(sr);table.appendChild(thead);
-    let order=st.map((s,i)=>i).sort((a,b)=>dir>0?b-a:a-b);
     const idxOf=name=>st.findIndex(s=>s&&String(s.n||'').replace(/\(貨\)$/,'')===name);
-    let mikajiri=idxOf('三ヶ尻'),miwa=idxOf('三輪');
-    order=order.filter(i=>i!==mikajiri&&i!==miwa);
-    if(mikajiri<0)mikajiri=-101;
-    if(miwa<0)miwa=-102;
-    const rows=dir>0?[{i:mikajiri,n:'三ヶ尻'},...order.map(i=>({i,n:st[i].n})),{i:miwa,n:'三輪'}]
-                     :[{i:miwa,n:'三輪'},...order.map(i=>({i,n:st[i].n})),{i:mikajiri,n:'三ヶ尻'}];
+    const NAMES=['三ヶ尻','武川','永田','ふかや花園','小前田','桜沢','寄居','波久礼','樋口','野上','長瀞','上長瀞','親鼻','皆野','和銅黒谷','武州原谷','大野原','秩父','御花畑','影森','三輪'];
+    const base=NAMES.map(n=>{ let i=idxOf(n); if(i<0)i=(n==='三ヶ尻'?-101:-102); return {i,n}; });
+    const rows=dir>0?base:base.slice().reverse();
     for(const r of rows){
       const tr=mk('tr');tr.appendChild(mk('td','st',r.n));
       for(const t of list)tr.appendChild(mk('td','tm',opCellTime(t,r.i)));
