@@ -775,10 +775,15 @@ function opRender(){
       th.appendChild(sel);sr.appendChild(th);
     }
     thead.appendChild(sr);table.appendChild(thead);
-    const order=st.map((s,i)=>i).sort((a,b)=>dir>0?b-a:a-b);
-    for(const i of order){
-      const tr=mk('tr');tr.appendChild(mk('td','st',st[i].n));
-      for(const t of list)tr.appendChild(mk('td','tm',opCellTime(t,i)));
+    let order=st.map((s,i)=>i).sort((a,b)=>dir>0?b-a:a-b);
+    const idxOf=name=>st.findIndex(s=>s&&String(s.n||'').replace(/\(貨\)$/,'')===name);
+    const mikajiri=idxOf('三ヶ尻'),miwa=idxOf('三輪');
+    order=order.filter(i=>i!==mikajiri&&i!==miwa);
+    const rows=dir>0?[{i:mikajiri,n:'三ヶ尻'},...order.map(i=>({i,n:st[i].n})),{i:miwa,n:'三輪'}]
+                     :[{i:miwa,n:'三輪'},...order.map(i=>({i,n:st[i].n})),{i:mikajiri,n:'三ヶ尻'}];
+    for(const r of rows){
+      const tr=mk('tr');tr.appendChild(mk('td','st',r.n));
+      for(const t of list)tr.appendChild(mk('td','tm',r.i>=0?opCellTime(t,r.i):'··'));
       tbody.appendChild(tr);
     }
     table.appendChild(tbody);wrap.appendChild(table);host.appendChild(wrap);
