@@ -725,7 +725,7 @@ function opTrains(){
   if(base){
     for(const t of base[day]||[]){
       if(t.type!=='freight'||!t.no||!Array.isArray(t.stops)||t.stops.length<2)continue;
-      const a=t.stops[0],z=t.stops[t.stops.length-1],dir=z[0]>a[0]?1:-1,key=t.no+'|'+dir;
+      const a=t.stops[0],z=t.stops[t.stops.length-1],dir=z[0]<a[0]?1:-1,key=t.no+'|'+dir;
       if(!map.has(key))map.set(key,{no:String(t.no),dir,time:a[2],from:st[a[0]]?st[a[0]].n:'',to:st[z[0]]?st[z[0]].n:'',stops:t.stops});
     }
   }
