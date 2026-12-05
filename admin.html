@@ -694,13 +694,13 @@ $('xwNone').addEventListener('click',()=>{ X.items.forEach(o=>o.on=false); xwRen
 /* ---------- 運転調整(貨物パターン・夜間留置) ---------- */
 const OP_DEFAULTS={
   weekday:{miwa:false,freight:{'7303':'kagemori','7403':'kagemori','7005':'kagemori','7105':'kagemori','7205':'haraya','7305':'takekawa-stay-s3','7405':'takekawa-stay-s1','7007':'kagemori','7107':'kagemori','7207':'haraya-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'kagemori','7106':'kagemori','7206':'haraya','7306':'haraya','7406':'kagemori','7008':'haraya'}},
-  saturday:{miwa:true,freight:{'7303':'kagemori','7403':'kagemori','7005':'haraya','7105':'haraya','7205':'haraya','7305':'haraya','7405':'haraya','7007':'haraya','7107':'haraya-stay','7207':'haraya-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'haraya','7106':'haraya','7206':'haraya','7306':'haraya','7406':'haraya','7008':'haraya'}},
-  sunday:{miwa:false,freight:{'7303':'kagemori','7403':'kagemori','7005':'haraya','7105':'haraya','7205':'haraya','7305':'kagemori','7405':'takekawa-stay-s1','7007':'kagemori','7107':'haraya-stay','7207':'haraya-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'haraya','7106':'haraya','7206':'haraya','7306':'haraya','7406':'haraya','7008':'haraya'}},
-  holiday:{miwa:true,freight:{'7303':'kagemori','7403':'kagemori','7005':'haraya','7105':'haraya','7205':'haraya','7305':'haraya','7405':'haraya','7007':'haraya','7107':'haraya-stay','7207':'haraya-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'haraya','7106':'haraya','7206':'haraya','7306':'haraya','7406':'haraya','7008':'haraya'}}
+  saturday:{miwa:true,freight:{'7303':'kagemori','7403':'kagemori','7005':'haraya','7105':'haraya','7205':'haraya','7305':'haraya','7405':'takekawa-stay-s1','7007':'haraya','7107':'haraya-stay','7207':'takekawa-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'haraya','7106':'haraya','7206':'haraya','7306':'haraya','7406':'haraya','7008':'haraya'}},
+  sunday:{miwa:false,freight:{'7303':'kagemori','7403':'kagemori','7005':'haraya','7105':'haraya','7205':'haraya','7305':'kagemori','7405':'takekawa-stay-s1','7007':'kagemori','7107':'haraya-stay','7207':'takekawa-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'haraya','7106':'haraya','7206':'haraya','7306':'haraya','7406':'haraya','7008':'haraya'}},
+  holiday:{miwa:true,freight:{'7303':'kagemori','7403':'kagemori','7005':'haraya','7105':'haraya','7205':'haraya','7305':'haraya','7405':'takekawa-stay-s1','7007':'haraya','7107':'haraya-stay','7207':'takekawa-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'haraya','7106':'haraya','7206':'haraya','7306':'haraya','7406':'haraya','7008':'haraya'}}
 };
 const OP_OPTS_DOWN=[
   ['kagemori','影森行き'],['haraya','原谷折り返し'],['haraya-stay','原谷で夜間留置'],
-  ['takekawa-stay-s1','武川で夜間留置(貨物下り側)'],['takekawa-stay-s3','武川で夜間留置(S3)'],['off','運休']
+  ['takekawa-stay','武川止まり'],['takekawa-stay-s1','武川で夜間留置(貨物下り側)'],['takekawa-stay-s3','武川で夜間留置(S3)'],['off','運休']
 ];
 const OP_OPTS_UP=[['kagemori','影森始発'],['haraya','原谷始発'],['off','運休']];
 function opMsg(t,bad){ const m=$('opMsg'); m.textContent=t||''; m.className='msg '+(bad?'bad':'ok'); m.style.margin='0'; }
@@ -732,7 +732,16 @@ function opTrains(){
     for(const t of base[day]||[]){
       if(t.type!=='freight'||!t.no||!Array.isArray(t.stops)||t.stops.length<2)continue;
       const a=t.stops[0],z=t.stops[t.stops.length-1],dir=z[0]<a[0]?1:-1,key=t.no+'|'+dir;
-      if(!map.has(key))map.set(key,{no:String(t.no),dir,time:a[2],from:st[a[0]]?st[a[0]].n:'',to:st[z[0]]?st[z[0]].n:'',stops:t.stops});
+      if(!map.has(key)){
+        let stops=t.stops;
+        /* 7207(土日運転)は三ヶ尻18:56発→武川19:03着の単機で武川止まり */
+        if(day!=='weekday'&&String(t.no)==='7207'&&dir>0){
+          const mi=st.findIndex(x=>x&&String(x.n||'').replace(/\(貨\)$/,'')==='三ヶ尻');
+          const ti=st.findIndex(x=>x&&String(x.n||'').replace(/\(貨\)$/,'')==='武川');
+          if(mi>=0&&ti>=0)stops=[[mi,1136,1136],[ti,1143,1143]];
+        }
+        map.set(key,{no:String(t.no),dir,time:stops[0][2],from:st[stops[0][0]]?st[stops[0][0]].n:'',to:st[stops[stops.length-1][0]]?st[stops[stops.length-1][0]].n:'',stops});
+      }
     }
   }
   if(!map.size){
