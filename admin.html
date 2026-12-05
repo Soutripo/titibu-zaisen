@@ -61,8 +61,14 @@
   .xw-row>label{display:flex;flex-direction:column;gap:2px;margin:0} .xw-row>label.in{flex-direction:row;align-items:center;gap:4px;color:var(--ink);font-size:14px}
   .xw-row input[type=text]{width:10em} .xw-lbl{font-size:13px;color:var(--mut);margin-bottom:3px}
   .xw-det{margin-top:3px;line-height:1.6;word-break:break-all}
-  #opTable select{width:100%;padding:6px}
-  #opTable td.no{font-weight:700;white-space:nowrap}
+  #opRows select{width:118px;padding:4px;font-size:12px}
+  .opTt{width:auto;min-width:100%;font-size:12px;line-height:1.35}
+  .opTt th,.opTt td{border-right:1px solid var(--line);padding:2px 5px;text-align:center;white-space:nowrap}
+  .opTt th.st,.opTt td.st{text-align:left;position:sticky;left:0;background:#e8f1f7;z-index:2;min-width:88px}
+  .opTt thead th{top:0;z-index:3}.opTt thead th.st{z-index:4}
+  .opTt td.tm{font-variant-numeric:tabular-nums;min-width:42px}
+  .opTt .no{font-weight:700;color:#1266a0}
+  .opDir{font-weight:700;margin:12px 0 4px}
   @media(max-width:600px){#st input.xt{width:78px}}
 </style>
 </head>
@@ -138,7 +144,7 @@
         <label style="display:inline-block;color:var(--ink);font-size:15px"><input type="checkbox" id="opMiwa"> 三輪へ行く</label></div>
     </div>
     <div class="hint">保存するとGASに登録され、全端末の在線モニターへ反映されます。特定日の上書きは、選んだ日種別パターンを土台に、その日だけ違う列車を指定します。祝日の既定は土曜パターンと同じです。</div>
-    <div class="scroll" style="max-height:60vh"><table id="opTable"><thead><tr><th>列車</th><th>三ヶ尻</th><th>武川</th><th>武州原谷</th><th>影森</th><th>扱い</th></tr></thead><tbody id="opRows"></tbody></table></div>
+    <div id="opRows"></div>
     <div class="act">
       <button type="button" id="opSave">運転調整を保存する</button>
       <button type="button" class="sub" id="opLoad">GASから読み込む</button>
@@ -736,36 +742,47 @@ function opTrains(){
   }
   return [...map.values()].sort((a,b)=>(b.dir-a.dir)||(a.time-b.time)||a.no.localeCompare(b.no));
 }
-function opStationTime(t,name){
-  const st=S.api?S.api.stations:[];
-  const idx=st.findIndex(s=>s&&String(s.n||'').replace(/\(貨\)$/,'')===name);
-  if(idx<0||!t.stops)return '—';
+function opCellTime(t,idx){
+  if(!t.stops)return '··';
   const pos=t.stops.findIndex(s=>s[0]===idx);
-  if(pos<0)return '—';
-  const s=t.stops[pos],fmt=S.w&&S.w.xStr?S.w.xStr:(m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0'));
-  if(pos===0)return fmt(s[2])+'発';
-  if(pos===t.stops.length-1)return fmt(s[1])+'着';
-  if(s[3])return fmt(s[1])+'通過';
-  return s[1]===s[2]?fmt(s[1]):fmt(s[1])+'着 '+fmt(s[2])+'発';
+  if(pos<0)return '··';
+  const s=t.stops[pos],fmt=m=>Math.floor(m/60)+String(m%60).padStart(2,'0');
+  if(s[3])return 'ﾚ';
+  if(pos===0)return fmt(s[2]);
+  if(pos===t.stops.length-1)return fmt(s[1]);
+  return s[1]===s[2]?fmt(s[1]):fmt(s[1])+'/'+fmt(s[2]);
 }
 function opRender(){
-  const eff=opBaseEffective(true);
+  const eff=opBaseEffective(true),trains=opTrains(),st=S.api?S.api.stations:[];
   $('opMiwa').checked=!!eff.miwa;
-  $('opRows').replaceChildren(...opTrains().map(t=>{
-    const tr=mk('tr');
-    tr.appendChild(mk('td','no',t.no+(t.dir>0?' 下り':' 上り')));
-    for(const name of ['三ヶ尻','武川','武州原谷','影森'])tr.appendChild(mk('td',null,opStationTime(t,name)));
-    const td=mk('td'),sel=mk('select');
-    sel.dataset.no=t.no; sel.dataset.dir=t.dir;
-    sel.setAttribute('aria-label',t.no+'の扱い');
-    for(const [v,label] of (t.dir>0?OP_OPTS_DOWN:OP_OPTS_UP)){
-      const o=mk('option',null,label); o.value=v; sel.appendChild(o);
+  const host=$('opRows');host.replaceChildren();
+  for(const dir of [1,-1]){
+    const list=trains.filter(t=>t.dir===dir);
+    if(!list.length)continue;
+    host.appendChild(mk('div','opDir',dir>0?'下り貨物時刻表':'上り貨物時刻表'));
+    const wrap=mk('div','scroll');wrap.style.maxHeight='60vh';wrap.style.marginTop='0';
+    const table=mk('table','opTt'),thead=mk('thead'),tbody=mk('tbody');
+    const hr=mk('tr');hr.appendChild(mk('th','st','駅名'));
+    for(const t of list)hr.appendChild(mk('th','no',t.no));
+    thead.appendChild(hr);
+    const sr=mk('tr');sr.appendChild(mk('th','st','扱い'));
+    for(const t of list){
+      const th=mk('th'),sel=mk('select');
+      sel.dataset.no=t.no;sel.dataset.dir=t.dir;sel.setAttribute('aria-label',t.no+'の扱い');
+      for(const [v,label] of (dir>0?OP_OPTS_DOWN:OP_OPTS_UP)){const o=mk('option',null,label);o.value=v;sel.appendChild(o);}
+      sel.value=eff.freight[t.no]||'kagemori';
+      if(![...sel.options].some(o=>o.value===sel.value))sel.value='kagemori';
+      th.appendChild(sel);sr.appendChild(th);
     }
-    sel.value=eff.freight[t.no]||'kagemori';
-    if(![...sel.options].some(o=>o.value===sel.value))sel.value='kagemori';
-    td.appendChild(sel); tr.appendChild(td);
-    return tr;
-  }));
+    thead.appendChild(sr);table.appendChild(thead);
+    const order=st.map((s,i)=>i).sort((a,b)=>dir>0?b-a:a-b);
+    for(const i of order){
+      const tr=mk('tr');tr.appendChild(mk('td','st',st[i].n));
+      for(const t of list)tr.appendChild(mk('td','tm',opCellTime(t,i)));
+      tbody.appendChild(tr);
+    }
+    table.appendChild(tbody);wrap.appendChild(table);host.appendChild(wrap);
+  }
 }
 async function opLoad(showMsg){
   try{
