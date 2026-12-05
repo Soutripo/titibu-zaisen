@@ -770,7 +770,7 @@ function opRender(){
       const th=mk('th'),sel=mk('select');
       sel.dataset.no=t.no;sel.dataset.dir=t.dir;sel.setAttribute('aria-label',t.no+'の扱い');
       for(const [v,label] of (dir>0?OP_OPTS_DOWN:OP_OPTS_UP)){const o=mk('option',null,label);o.value=v;sel.appendChild(o);}
-      sel.value=eff.freight[t.no]||'kagemori';
+      sel.value=eff.freight[t.no]||(/^8\d{3}$/.test(t.no)?'off':'kagemori');
       if(![...sel.options].some(o=>o.value===sel.value))sel.value='kagemori';
       th.appendChild(sel);sr.appendChild(th);
     }
@@ -824,7 +824,7 @@ async function opSave(){
   const base=opDiffBase(),diff={freight:{}};
   if($('opMiwa').checked!==!!base.miwa)diff.miwa=$('opMiwa').checked;
   document.querySelectorAll('#opRows select').forEach(sel=>{
-    const cur=base.freight[sel.dataset.no]||'kagemori';
+    const cur=base.freight[sel.dataset.no]||(/^8\d{3}$/.test(sel.dataset.no)?'off':'kagemori');
     if(sel.value!==cur)diff.freight[sel.dataset.no]=sel.value;
   });
   const settings=JSON.parse(JSON.stringify(opSettings()));
@@ -847,7 +847,7 @@ $('opSave').addEventListener('click',opSave);
 $('opReset').addEventListener('click',()=>{
   const base=opDiffBase();
   $('opMiwa').checked=!!base.miwa;
-  document.querySelectorAll('#opRows select').forEach(sel=>{ sel.value=base.freight[sel.dataset.no]||'kagemori'; });
+  document.querySelectorAll('#opRows select').forEach(sel=>{ sel.value=base.freight[sel.dataset.no]||(/^8\d{3}$/.test(sel.dataset.no)?'off':'kagemori'); });
   opMsg('既定に戻しました。保存すると反映されます');
 });
 $('opDeleteDate').addEventListener('click',async()=>{
