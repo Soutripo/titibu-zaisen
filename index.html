@@ -85,7 +85,7 @@ function sha256(m){
 }
 const hex=u=>Array.from(u,b=>b.toString(16).padStart(2,'0')).join('');
 /* ログイン管理サーバー(Google Apps Script)のURL と、サーバーが返す鍵の照合用ハッシュ */
-const GAS_URL="https://script.google.com/macros/s/AKfycbyIF4vrLdoJFMoAJY89Cgrbb1VrYxyRKE_SM3BD7w0PYupJ-RpnKOMDaJST_VgzzcT0/exec";
+const GAS_URL="https://script.google.com/macros/s/AKfycbw4UvNTzUfG_t5RAfYMH8EVQZSYq49FXyMdw2A1bSztKyn7zPWWzWlLNcccOjLQ7vNR/exec";
 const AUTH={"c": "e6b076f91e2a025118db0f586306971ea4c2c2d704ded1ba757cdc971de1c9da"};
 /* ログイン後の表示処理は別ファイル viewer.js。ログイン成功後に読み込む(毎回最新を取得) */
 function loadViewer(){
