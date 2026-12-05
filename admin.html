@@ -97,6 +97,7 @@
       <div><label for="fDash">線の種類</label><select id="fDash"></select></div>
       <div><label for="fLw">線の太さ</label><select id="fLw"></select></div>
       <div><label for="fNote">備考</label><input type="text" id="fNote" maxlength="100" placeholder="例 団体臨時"></div>
+      <div><label for="fStay">留置</label><select id="fStay"><option value="">なし</option><option value="kagemori">影森留置</option><option value="haraya">原谷留置</option><option value="takekawa">武川留置</option></select></div>
     </div>
     <div class="days" style="margin-top:12px"><label style="display:block">表示するダイヤ <b class="bad-t">*</b></label>
       <label><input type="checkbox" id="d_weekday"> 平日</label><label><input type="checkbox" id="d_holiday"> 休日</label>
@@ -297,7 +298,7 @@ function sum(){
 function flash(t,bad){ const m=$('saveMsg'); m.textContent=t; m.className='msg '+(bad?'bad':'ok'); }
 function clearForm(){
   S.editing=null; S.daysAuto=true; $('formTitle').textContent='新しく登録する'; $('save').textContent='登録する'; flash('');
-  ['fNo','fNote'].forEach(i=>$(i).value=''); $('fType').value=S.api.types.rinji?'rinji':Object.keys(S.api.types)[0]; $('fDash').value='auto'; $('fLw').value='auto';
+  ['fNo','fNote'].forEach(i=>$(i).value=''); $('fStay').value=''; $('fType').value=S.api.types.rinji?'rinji':Object.keys(S.api.types)[0]; $('fDash').value='auto'; $('fLw').value='auto';
   $('d_weekday').checked=false; $('d_holiday').checked=false; dateW.set([]);
   document.querySelectorAll('#rows tr').forEach(tr=>{ tr.querySelector('.xa').value=''; tr.querySelector('.xd').value=''; tr.querySelector('.xp').checked=false; });
   sum(); $('sum').textContent='';
@@ -305,7 +306,7 @@ function clearForm(){
 function fill(r){
   clearForm();
   S.daysAuto=false; dateW.set([r.opDate]);
-  $('fNo').value=r.no||''; $('fType').value=r.type; $('fDash').value=r.dash||'auto'; $('fLw').value=r.lw||'auto'; $('fNote').value=r.note||'';
+  $('fNo').value=r.no||''; $('fType').value=r.type; $('fDash').value=r.dash||'auto'; $('fLw').value=r.lw||'auto'; $('fNote').value=r.note||''; $('fStay').value=r.stay||'';
   $('d_weekday').checked=(r.days||[]).includes('weekday'); $('d_holiday').checked=(r.days||[]).includes('holiday'); dayHint();
   r.stops.forEach(([i,a,d,ps])=>{ const tr=document.querySelector('#rows tr[data-i="'+i+'"]'); if(!tr) return; tr.querySelector('.xa').value=S.w.xStr(a); tr.querySelector('.xd').value=S.w.xStr(d); tr.querySelector('.xp').checked=!!ps; });
   sum(); window.scrollTo({top:0,behavior:'smooth'});
@@ -334,7 +335,7 @@ async function save(){
   if(!dates.length){ flash('運転日を入れてください',true); return; }
   const manual=['weekday','holiday'].filter(k=>$('d_'+k).checked);
   if(!S.daysAuto&&!manual.length){ flash('表示するダイヤ(平日・休日)を選んでください',true); return; }
-  const base={no:$('fNo').value.trim(),type:$('fType').value,dash:$('fDash').value,lw:$('fLw').value,note:$('fNote').value.trim()};
+  const base={no:$('fNo').value.trim(),type:$('fType').value,dash:$('fDash').value,lw:$('fLw').value,note:$('fNote').value.trim(),stay:$('fStay').value};
   const trains=dates.map((d,i)=>{
     const t=Object.assign({},base,{opDate:d,days:S.daysAuto?[kindOf(d)]:manual.slice(),stops:c.stops.map(s=>s.slice())});
     if(i===0&&S.editing) t.id=S.editing;
@@ -370,7 +371,7 @@ function renderList(){
   body.replaceChildren(...rows.map(r=>{
     const tr=mk('tr',r.opDate<today?'past':''); tr.appendChild(mk('td','o',r.opDate+(r.opDate===today?'(今日)':'')));
     tr.appendChild(mk('td',null,(r.no||'番号なし')+'  '+(S.api.types[r.type]?S.api.types[r.type].label:r.type)));
-    tr.appendChild(mk('td',null,route(r.stops))); tr.appendChild(mk('td',null,r.note||''));
+    tr.appendChild(mk('td',null,route(r.stops))); tr.appendChild(mk('td',null,(r.note||'')+(r.stay?' ['+({kagemori:'影森留置',haraya:'原谷留置',takekawa:'武川留置'}[r.stay]||r.stay)+']':'')));
     const op=mk('td','o'), btn=(t,cls,fn)=>{ const b=mk('button',cls,t); b.type='button'; b.addEventListener('click',fn); op.appendChild(b); };
     btn('編集','sub',()=>{ fill(r); S.editing=r.id; $('formTitle').textContent='登録内容を変更する'; $('save').textContent='更新する'; });
     btn('複製','sub',()=>{ fill(r); S.editing=null; S.daysAuto=true; dateW.set([]); $('d_weekday').checked=false; $('d_holiday').checked=false; dayHint(); flash('複製しました。運転日を入れて登録してください'); });

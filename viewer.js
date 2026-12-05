@@ -104,12 +104,12 @@ function boot(){
     const api=fd.contentWindow&&fd.contentWindow.__chichibu; if(!api) return [];
     if(api.effectiveApplied){                              // 遅延を反映した時刻・日ごと
       return api.effectiveApplied().map(x=>({
-        id:x.rec.no||('臨'+(x.n+1)), type:TYPE_MAP[x.rec.type]||'普通', typeCode:x.rec.type, name:'', gousu:'', note:x.rec.note||'', isCustom:true, days:[x.day], opDate:x.rec.opDate||null,
+        id:x.rec.no||('臨'+(x.n+1)), type:TYPE_MAP[x.rec.type]||'普通', typeCode:x.rec.type, name:'', gousu:'', note:x.rec.note||'', stay:x.rec.stay||'', isCustom:true, days:[x.day], opDate:x.rec.opDate||null,
         direction:towardMitsumine(x.stops)?'up':'down', schedule:toSchedule(x.stops,api.stations)
       }));
     }
     return api.applied().map((r,k)=>({
-      id:r.no||('臨'+(k+1)), type:TYPE_MAP[r.type]||'普通', typeCode:r.type, name:'', gousu:'', note:r.note||'', isCustom:true, days:r.days, opDate:r.opDate||null,
+      id:r.no||('臨'+(k+1)), type:TYPE_MAP[r.type]||'普通', typeCode:r.type, name:'', gousu:'', note:r.note||'', stay:r.stay||'', isCustom:true, days:r.days, opDate:r.opDate||null,
       direction:towardMitsumine(r.stops)?'up':'down', schedule:toSchedule(r.stops,api.stations)
     }));
   };
@@ -284,7 +284,7 @@ function exValid(arr,api){
       }
       const days=(Array.isArray(r.days)?r.days:['weekday','holiday']).filter(d=>d==='weekday'||d==='holiday'); if(!days.length) return;
       const id='srv_'+String(r.id||(r.opDate+'_'+(r.no||k))).replace(/[^A-Za-z0-9_-]/g,'_'); if(seen.has(id)) return; seen.add(id);
-      out.push({id:id,origId:r.id||null,no:String(r.no||''),type:r.type,dash:r.dash||'auto',lw:r.lw||'auto',note:String(r.note||''),opDate:r.opDate,days:days,stops:r.stops.map(s=>s.slice(0,4)),savedAt:Date.now()});
+      out.push({id:id,origId:r.id||null,no:String(r.no||''),type:r.type,dash:r.dash||'auto',lw:r.lw||'auto',note:String(r.note||''),stay:String(r.stay||''),opDate:r.opDate,days:days,stops:r.stops.map(s=>s.slice(0,4)),savedAt:Date.now()});
     }catch(_){}
   });
   return out;
