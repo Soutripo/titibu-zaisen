@@ -742,11 +742,11 @@ function opTrains(){
       if(!map.has(key)){
         let stops=t.stops;
         /* 7107・7207(土日運転)は三ヶ尻→武川止まり(7107 17:55→18:02、7207 18:56→19:03単機) */
-        if(day!=='weekday'&&dir>0&&(String(t.no)==='7107'||String(t.no)==='7207')){
+        if(day!=='weekday'&&dir>0&&String(t.no)==='7207'){
           let mi=st.findIndex(x=>x&&String(x.n||'').replace(/\(貨\)$/,'')==='三ヶ尻');
           if(mi<0)mi=-101; /* 図表に三ヶ尻が無い場合は表示用ダミー番号 */
           const ti=st.findIndex(x=>x&&String(x.n||'').replace(/\(貨\)$/,'')==='武川');
-          const tm=String(t.no)==='7107'?[1075,1082]:[1136,1143];
+          const tm=[1136,1143];
           if(ti>=0)stops=[[mi,tm[0],tm[0]],[ti,tm[1],tm[1]]];
         }
         map.set(key,{no:String(t.no),dir,time:stops[0][2],from:st[stops[0][0]]?st[stops[0][0]].n:'',to:st[stops[stops.length-1][0]]?st[stops[stops.length-1][0]].n:'',stops});
