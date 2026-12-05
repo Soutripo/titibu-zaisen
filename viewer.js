@@ -341,6 +341,7 @@ function exApply(){
   if(sig===EX.sig) return;                                        // 変化なし(同じ内容では、閉じたポップアップを出し直さない)
   try{ exInject(w,todays); }catch(e){ console.warn(e); exErr('臨時列車を運行図表に反映できませんでした。管理者に連絡してください'); return; }
   EX.sig=sig;
+  try{ const fm=document.getElementById('fm'); fm&&fm.contentWindow&&fm.contentWindow.dispatchEvent(new Event('extras-changed')); }catch(_){}
   if(todays.length) exPopup(todays,today); else exClose();
 }
 async function exSync(){
