@@ -267,6 +267,8 @@ function buildForm(){
     const p=mk('input','xp'); p.type='checkbox'; p.setAttribute('aria-label',s.n+'は通過'); td('t').appendChild(p);
     return tr;
   }));
+  const now=new Date(),kind=api.todayDay(now);
+  $('opPattern').value=kind==='weekday'?'weekday':(now.getDay()===6?'saturday':now.getDay()===0?'sunday':'holiday');
   clearForm();
 }
 /* 運行図表の臨時列車入力フォームと同じ規則: 空欄の駅は飛ばす / 片方だけなら同じ時刻 / 通過は着=発 / 時刻順に並べて重なりを確認 */
@@ -307,7 +309,7 @@ function flash(t,bad){ const m=$('saveMsg'); m.textContent=t; m.className='msg '
 function clearForm(){
   S.editing=null; S.daysAuto=true; $('formTitle').textContent='新しく登録する'; $('save').textContent='登録する'; flash('');
   ['fNo','fNote'].forEach(i=>$(i).value=''); $('fStay').value=''; if($('fFrom'))$('fFrom').value=''; if($('fTo'))$('fTo').value=''; $('fType').value=S.api.types.rinji?'rinji':Object.keys(S.api.types)[0]; $('fDash').value='auto'; $('fLw').value='auto';
-  $('d_weekday').checked=false; $('d_holiday').checked=false; dateW.set([]);
+  $('d_weekday').checked=false; $('d_holiday').checked=false; dateW.set([todayStr()]); onDatesChange();
   document.querySelectorAll('#rows tr').forEach(tr=>{ tr.querySelector('.xa').value=''; tr.querySelector('.xd').value=''; tr.querySelector('.xp').checked=false; });
   sum(); $('sum').textContent='';
 }
