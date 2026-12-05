@@ -163,6 +163,12 @@
       <button type="button" id="encBtn">monitor.enc.jsonを作る</button>
       <span id="encMsg" class="msg" style="margin:0"></span>
     </div>
+    <div class="act">
+      <input type="file" id="encFileD" accept=".html,text/html">
+      <button type="button" id="encBtnD">diagram.enc.jsonを作る</button>
+      <span id="encMsgD" class="msg" style="margin:0"></span>
+      <button type="button" class="sub" id="dlDiagram">現在のdiagram.htmlを保存</button>
+    </div>
   </section>
 </div>
 
@@ -239,7 +245,7 @@ async function loadDiagram(keyHex){
   await new Promise((ok,ng)=>{ f.onload=ok; f.onerror=ng; f.srcdoc=html; document.body.appendChild(f); setTimeout(()=>ng(new Error('timeout')),20000); }).catch(()=>{ throw fail('運行図表を開けません'); });
   const w=f.contentWindow, api=w&&w.__chichibu;
   if(!api||!api.stations||!api.types||typeof w.xParse!=='function'||typeof w.xStr!=='function') throw fail('運行図表の構成が想定と違います。管理者に連絡してください');
-  S.w=w; S.api=api;
+  S.w=w; S.api=api; S.diagramHtml=html;
 }
 
 /* ---------- 入力フォーム ---------- */
@@ -883,21 +889,26 @@ $('opExport').addEventListener('click',()=>{
 });
 
 /* ---------- 在線モニター(monitor.html)の暗号化 ---------- */
-function encMsg(t,bad){ const m=$('encMsg'); m.textContent=t||''; m.className='msg '+(bad?'bad':'ok'); m.style.margin='0'; }
+function encMsg(t,bad,id){ const m=$(id||'encMsg'); m.textContent=t||''; m.className='msg '+(bad?'bad':'ok'); m.style.margin='0'; }
 const b64encode=u=>{
   let s='';
   for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
   return btoa(s);
 };
-async function encryptMonitor(){
-  const f=$('encFile').files&&$('encFile').files[0];
-  if(!f){ encMsg('monitor.htmlを選んでください',true); return; }
-  if(!/^[0-9a-fA-F]+$/.test(S.key||'')||S.key.length%2){ encMsg('ログイン鍵がありません。ログインし直してください',true); return; }
-  $('encBtn').disabled=true;
+async function encryptMonitor(kind){
+  const isD=kind==='diagram';
+  const f=$(isD?'encFileD':'encFile').files&&$(isD?'encFileD':'encFile').files[0];
+  const msgId=isD?'encMsgD':'encMsg',btnId=isD?'encBtnD':'encBtn';
+  if(!f){ encMsg((isD?'diagram.html':'monitor.html')+'を選んでください',true,msgId); return; }
+  if(!/^[0-9a-fA-F]+$/.test(S.key||'')||S.key.length%2){ encMsg('ログイン鍵がありません。ログインし直してください',true,msgId); return; }
+  $(btnId).disabled=true;
   try{
     const html=await f.text();
-    if(!html.includes('__SCHEDULES')||!html.includes('opsettings-changed')){
+    if(!isD&&(!html.includes('__SCHEDULES')||!html.includes('opsettings-changed'))){
       if(!confirm('選んだHTMLに運行図表連携の受け口が見当たりません。このまま暗号化しますか?'))return;
+    }
+    if(isD&&!html.includes('__chichibu')){
+      if(!confirm('選んだHTMLに運行図表の受け口が見当たりません。このまま暗号化しますか?'))return;
     }
     const te=new TextEncoder();
     const key=Uint8Array.from(S.key.match(/../g),x=>parseInt(x,16));
@@ -905,19 +916,22 @@ async function encryptMonitor(){
     const k=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const ct=new Uint8Array(await crypto.subtle.encrypt(
-      {name:'AES-GCM',iv:iv,additionalData:te.encode('monitor')},k,te.encode(html)));
+      {name:'AES-GCM',iv:iv,additionalData:te.encode(isD?'diagram':'monitor')},k,te.encode(html)));
     const back=new TextDecoder('utf-8').decode(await crypto.subtle.decrypt(
-      {name:'AES-GCM',iv:iv,additionalData:te.encode('monitor')},k,ct));
+      {name:'AES-GCM',iv:iv,additionalData:te.encode(isD?'diagram':'monitor')},k,ct));
     if(back!==html)throw new Error('復号確認に失敗しました');
-    downloadText('monitor.enc.json',JSON.stringify({iv:b64encode(iv),ct:b64encode(ct)}));
-    encMsg('monitor.enc.jsonを作りました。data/monitor.enc.jsonと差し替えてください');
+    const out=isD?'diagram.enc.json':'monitor.enc.json';
+    downloadText(out,JSON.stringify({iv:b64encode(iv),ct:b64encode(ct)}));
+    encMsg(out+'を作りました。data/'+out+'と差し替えてください',false,msgId);
   }catch(e){
-    encMsg('暗号化できません('+e.message+')',true);
+    encMsg('暗号化できません('+e.message+')',true,msgId);
   }finally{
-    $('encBtn').disabled=false;
+    $(btnId).disabled=false;
   }
 }
-$('encBtn').addEventListener('click',encryptMonitor);
+$('encBtn').addEventListener('click',()=>encryptMonitor('monitor'));
+$('encBtnD').addEventListener('click',()=>encryptMonitor('diagram'));
+$('dlDiagram').addEventListener('click',()=>{ if(S.diagramHtml)downloadText('diagram.html',S.diagramHtml); });
 
 </script>
 </body>
