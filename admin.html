@@ -97,6 +97,8 @@
       <div><label for="fDash">線の種類</label><select id="fDash"></select></div>
       <div><label for="fLw">線の太さ</label><select id="fLw"></select></div>
       <div><label for="fNote">備考</label><input type="text" id="fNote" maxlength="100" placeholder="例 団体臨時"></div>
+      <div><label for="fFrom">運行区間（始発）</label><select id="fFrom"><option value="">入力どおり</option></select></div>
+      <div><label for="fTo">運行区間（終着）</label><select id="fTo"><option value="">入力どおり</option></select></div>
       <div><label for="fStay">留置</label><select id="fStay"><option value="">なし</option><option value="kagemori">影森留置</option><option value="haraya">原谷留置</option><option value="takekawa">武川留置</option></select></div>
     </div>
     <div class="days" style="margin-top:12px"><label style="display:block">表示するダイヤ <b class="bad-t">*</b></label>
@@ -256,6 +258,7 @@ function buildForm(){
   $('fType').value=api.types.rinji?'rinji':Object.keys(api.types)[0];
   const opt=a=>a.map(x=>{ const o=mk('option',null,x[1]); o.value=x[0]; return o; });
   $('fDash').replaceChildren(...opt(w.eval('DASHES'))); $('fLw').replaceChildren(...opt(w.eval('WIDTHS')));
+  for(const id of ['fFrom','fTo']){ const sel=$(id); sel.replaceChildren(mk('option',null,'入力どおり'),...api.stations.map((s,i)=>{ const o=mk('option',null,s.n); o.value=i; return o; })); sel.firstChild.value=''; }
   $('rows').replaceChildren(...api.stations.map((s,i)=>{
     const tr=mk('tr'); tr.dataset.i=i;
     const td=(cls)=>{ const c=mk('td',cls); tr.appendChild(c); return c; };
@@ -286,7 +289,12 @@ function collect(){
   if(stops.length<2) return {error:'時刻を入れた駅が2つ以上必要です'};
   stops.sort((p,q)=>p[1]-q[1]||p[2]-q[2]);
   for(let k=1;k<stops.length;k++){ if(stops[k][1]<stops[k-1][2]) return {error:st[stops[k][0]].n+'の時刻が重なっています'}; }
-  return {stops};
+  let out=stops;
+  const fv=$('fFrom')?$('fFrom').value:'', tv=$('fTo')?$('fTo').value:'';
+  if(fv!==''){ const k=out.findIndex(s=>s[0]===+fv); if(k<0) return {error:'始発駅の時刻が入力されていません'}; out=out.slice(k); }
+  if(tv!==''){ const k=out.findIndex(s=>s[0]===+tv); if(k<0) return {error:'終着駅の時刻が入力されていません'}; out=out.slice(0,k+1); }
+  if(out.length<2) return {error:'運行区間は2駅以上必要です'};
+  return {stops:out};
 }
 function route(stops){ const st=S.api.stations, a=stops[0], z=stops[stops.length-1], t=S.w.xStr; return st[a[0]].n+' '+t(a[2])+' 発 → '+st[z[0]].n+' '+t(z[1])+' 着'; }
 function sum(){
@@ -298,7 +306,7 @@ function sum(){
 function flash(t,bad){ const m=$('saveMsg'); m.textContent=t; m.className='msg '+(bad?'bad':'ok'); }
 function clearForm(){
   S.editing=null; S.daysAuto=true; $('formTitle').textContent='新しく登録する'; $('save').textContent='登録する'; flash('');
-  ['fNo','fNote'].forEach(i=>$(i).value=''); $('fStay').value=''; $('fType').value=S.api.types.rinji?'rinji':Object.keys(S.api.types)[0]; $('fDash').value='auto'; $('fLw').value='auto';
+  ['fNo','fNote'].forEach(i=>$(i).value=''); $('fStay').value=''; if($('fFrom'))$('fFrom').value=''; if($('fTo'))$('fTo').value=''; $('fType').value=S.api.types.rinji?'rinji':Object.keys(S.api.types)[0]; $('fDash').value='auto'; $('fLw').value='auto';
   $('d_weekday').checked=false; $('d_holiday').checked=false; dateW.set([]);
   document.querySelectorAll('#rows tr').forEach(tr=>{ tr.querySelector('.xa').value=''; tr.querySelector('.xd').value=''; tr.querySelector('.xp').checked=false; });
   sum(); $('sum').textContent='';
@@ -306,7 +314,7 @@ function clearForm(){
 function fill(r){
   clearForm();
   S.daysAuto=false; dateW.set([r.opDate]);
-  $('fNo').value=r.no||''; $('fType').value=r.type; $('fDash').value=r.dash||'auto'; $('fLw').value=r.lw||'auto'; $('fNote').value=r.note||''; $('fStay').value=r.stay||'';
+  $('fNo').value=r.no||''; $('fType').value=r.type; $('fDash').value=r.dash||'auto'; $('fLw').value=r.lw||'auto'; $('fNote').value=r.note||''; $('fStay').value=r.stay||''; if($('fFrom'))$('fFrom').value=r.fromSt??''; if($('fTo'))$('fTo').value=r.toSt??'';
   $('d_weekday').checked=(r.days||[]).includes('weekday'); $('d_holiday').checked=(r.days||[]).includes('holiday'); dayHint();
   r.stops.forEach(([i,a,d,ps])=>{ const tr=document.querySelector('#rows tr[data-i="'+i+'"]'); if(!tr) return; tr.querySelector('.xa').value=S.w.xStr(a); tr.querySelector('.xd').value=S.w.xStr(d); tr.querySelector('.xp').checked=!!ps; });
   sum(); window.scrollTo({top:0,behavior:'smooth'});
@@ -335,7 +343,7 @@ async function save(){
   if(!dates.length){ flash('運転日を入れてください',true); return; }
   const manual=['weekday','holiday'].filter(k=>$('d_'+k).checked);
   if(!S.daysAuto&&!manual.length){ flash('表示するダイヤ(平日・休日)を選んでください',true); return; }
-  const base={no:$('fNo').value.trim(),type:$('fType').value,dash:$('fDash').value,lw:$('fLw').value,note:$('fNote').value.trim(),stay:$('fStay').value};
+  const base={no:$('fNo').value.trim(),type:$('fType').value,dash:$('fDash').value,lw:$('fLw').value,note:$('fNote').value.trim(),stay:$('fStay').value,fromSt:$('fFrom').value,toSt:$('fTo').value};
   const trains=dates.map((d,i)=>{
     const t=Object.assign({},base,{opDate:d,days:S.daysAuto?[kindOf(d)]:manual.slice(),stops:c.stops.map(s=>s.slice())});
     if(i===0&&S.editing) t.id=S.editing;
