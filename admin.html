@@ -710,10 +710,10 @@ $('xwNone').addEventListener('click',()=>{ X.items.forEach(o=>o.on=false); xwRen
 
 /* ---------- 運転調整(貨物パターン・夜間留置) ---------- */
 const OP_DEFAULTS={
-  weekday:{miwa:false,freight:{'7303':'kagemori','7403':'kagemori','7005':'kagemori','7105':'kagemori','7205':'haraya','7305':'takekawa-stay-s3','7405':'takekawa-stay-s1','7007':'kagemori','7107':'kagemori','7207':'haraya-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'kagemori','7106':'kagemori','7206':'haraya','7306':'haraya','7406':'kagemori','7008':'haraya'}},
-  saturday:{miwa:true,freight:{'7303':'kagemori','7403':'kagemori','7005':'haraya','7105':'haraya','7205':'haraya','7305':'haraya','7405':'takekawa-stay-s1','7007':'haraya-stay','7107':'haraya-stay','7207':'takekawa-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'haraya','7106':'haraya','7206':'haraya','7306':'takekawa-stay-up','7406':'haraya','7008':'haraya'}},
-  sunday:{miwa:false,freight:{'7303':'haraya','7403':'haraya','7005':'haraya','7105':'haraya','7205':'haraya','7305':'haraya','7405':'takekawa-stay-s1','7007':'kagemori','7107':'kagemori','7207':'takekawa-stay','7104':'haraya','7204':'haraya','7304':'haraya','7404':'haraya','7006':'haraya','7106':'haraya','7206':'haraya','7306':'takekawa-stay-up','7406':'haraya','7008':'haraya'}},
-  holiday:{miwa:true,freight:{'7303':'kagemori','7403':'kagemori','7005':'haraya','7105':'haraya','7205':'haraya','7305':'haraya','7405':'takekawa-stay-s1','7007':'haraya-stay','7107':'haraya-stay','7207':'takekawa-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'haraya','7106':'haraya','7206':'haraya','7306':'takekawa-stay-up','7406':'haraya','7008':'haraya'}}
+  weekday:{miwa:false,freight:{'7303':'kagemori','7403':'kagemori','7005':'kagemori','7105':'kagemori','7205':'haraya','7305':'takekawa-stay-s3','7405':'takekawa-stay-s1','7007':'kagemori','7107':'kagemori','7207':'haraya-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'kagemori','7106':'kagemori','7206':'haraya','7306':'haraya','7406':'kagemori','7008':'off'}},
+  saturday:{miwa:true,freight:{'7303':'kagemori','7403':'kagemori','7005':'haraya','7105':'haraya','7205':'haraya','7305':'haraya','7405':'takekawa-stay-s1','7007':'haraya-stay','7107':'haraya-stay','7207':'takekawa-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'haraya','7106':'haraya','7206':'haraya','7306':'takekawa-stay-up','7406':'haraya','7008':'off'}},
+  sunday:{miwa:false,freight:{'7303':'haraya','7403':'haraya','7005':'haraya','7105':'haraya','7205':'haraya','7305':'haraya','7405':'takekawa-stay-s1','7007':'kagemori','7107':'kagemori','7207':'takekawa-stay','7104':'haraya','7204':'haraya','7304':'haraya','7404':'haraya','7006':'haraya','7106':'haraya','7206':'haraya','7306':'takekawa-stay-up','7406':'haraya','7008':'off'}},
+  holiday:{miwa:true,freight:{'7303':'kagemori','7403':'kagemori','7005':'haraya','7105':'haraya','7205':'haraya','7305':'haraya','7405':'takekawa-stay-s1','7007':'haraya-stay','7107':'haraya-stay','7207':'takekawa-stay','7104':'kagemori','7204':'kagemori','7304':'kagemori','7404':'kagemori','7006':'haraya','7106':'haraya','7206':'haraya','7306':'takekawa-stay-up','7406':'haraya','7008':'off'}}
 };
 const OP_OPTS_DOWN=[
   ['kagemori','影森行き'],['haraya','原谷折り返し'],['haraya-stay','原谷で夜間留置'],
@@ -748,7 +748,7 @@ function opTrains(){
   if(base){
     for(const t of base[day]||[]){
       if(t.type!=='freight'||!t.no||!Array.isArray(t.stops)||t.stops.length<2)continue;
-      const a=t.stops[0],z=t.stops[t.stops.length-1],dir=z[0]<a[0]?1:-1,key=t.no+'|'+dir;
+      const a=t.stops[0],z=t.stops[t.stops.length-1],dir=(a[0]===38||z[0]!==38&&z[0]<a[0])?1:-1,key=t.no+'|'+dir;
       if(!map.has(key)){
         let stops=t.stops;
         /* 7107・7207(土日運転)は三ヶ尻→武川止まり(7107 17:55→18:02、7207 18:56→19:03単機) */
