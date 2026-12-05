@@ -70,6 +70,7 @@
   .opTt .no{font-weight:700;color:#1266a0}
   .opDir{font-weight:700;margin:12px 0 4px}
   @media(max-width:600px){#st input.xt{width:78px}}
+tr.grayrow{opacity:.35;background:#e8ebee}
 </style>
 </head>
 <body>
@@ -259,6 +260,12 @@ function buildForm(){
   const opt=a=>a.map(x=>{ const o=mk('option',null,x[1]); o.value=x[0]; return o; });
   $('fDash').replaceChildren(...opt(w.eval('DASHES'))); $('fLw').replaceChildren(...opt(w.eval('WIDTHS')));
   for(const id of ['fFrom','fTo']){ const sel=$(id); sel.replaceChildren(mk('option',null,'入力どおり'),...api.stations.map((s,i)=>{ const o=mk('option',null,s.n); o.value=i; return o; })); sel.firstChild.value=''; }
+  const graySection=()=>{ const fv=$('fFrom').value,tv=$('fTo').value;
+    document.querySelectorAll('#rows tr').forEach(tr=>{ const i=+tr.dataset.i; let g=false;
+      if(fv!==''&&tv!==''){ const lo=Math.min(+fv,+tv),hi=Math.max(+fv,+tv); g=i<lo||i>hi; }
+      else if(fv!=='')g=false; else if(tv!=='')g=false;
+      tr.classList.toggle('grayrow',g); }); };
+  $('fFrom').addEventListener('change',graySection); $('fTo').addEventListener('change',graySection);
   $('rows').replaceChildren(...api.stations.map((s,i)=>{
     const tr=mk('tr'); tr.dataset.i=i;
     const td=(cls)=>{ const c=mk('td',cls); tr.appendChild(c); return c; };
