@@ -138,7 +138,7 @@
         <label style="display:inline-block;color:var(--ink);font-size:15px"><input type="checkbox" id="opMiwa"> 三輪へ行く</label></div>
     </div>
     <div class="hint">保存するとGASに登録され、全端末の在線モニターへ反映されます。特定日の上書きは、選んだ日種別パターンを土台に、その日だけ違う列車を指定します。祝日の既定は土曜パターンと同じです。</div>
-    <div class="scroll" style="max-height:60vh"><table id="opTable"><thead><tr><th>列車</th><th>区間</th><th>扱い</th></tr></thead><tbody id="opRows"></tbody></table></div>
+    <div class="scroll" style="max-height:60vh"><table id="opTable"><thead><tr><th>列車</th><th>三ヶ尻</th><th>武川</th><th>武州原谷</th><th>影森</th><th>扱い</th></tr></thead><tbody id="opRows"></tbody></table></div>
     <div class="act">
       <button type="button" id="opSave">運転調整を保存する</button>
       <button type="button" class="sub" id="opLoad">GASから読み込む</button>
@@ -721,29 +721,40 @@ function opBaseEffective(includeDate){
 }
 function opTrains(){
   const map=new Map(),base=S.api&&S.api.base,st=S.api?S.api.stations:[];
+  const day=$('opPattern').value==='weekday'?'weekday':'holiday';
   if(base){
-    for(const day of ['weekday','holiday']){
-      for(const t of base[day]||[]){
-        if(t.type!=='freight'||!t.no||!Array.isArray(t.stops)||t.stops.length<2)continue;
-        const a=t.stops[0],z=t.stops[t.stops.length-1],dir=z[0]>a[0]?1:-1,key=t.no+'|'+dir;
-        if(!map.has(key))map.set(key,{no:String(t.no),dir,time:a[2],from:st[a[0]]?st[a[0]].n:'',to:st[z[0]]?st[z[0]].n:''});
-      }
+    for(const t of base[day]||[]){
+      if(t.type!=='freight'||!t.no||!Array.isArray(t.stops)||t.stops.length<2)continue;
+      const a=t.stops[0],z=t.stops[t.stops.length-1],dir=z[0]>a[0]?1:-1,key=t.no+'|'+dir;
+      if(!map.has(key))map.set(key,{no:String(t.no),dir,time:a[2],from:st[a[0]]?st[a[0]].n:'',to:st[z[0]]?st[z[0]].n:'',stops:t.stops});
     }
   }
   if(!map.size){
     const fb=[['7303',1],['7403',1],['7005',1],['7105',1],['7205',1],['7305',1],['7405',1],['7007',1],['7107',1],['7207',1],
               ['7104',-1],['7204',-1],['7304',-1],['7404',-1],['7006',-1],['7106',-1],['7206',-1],['7306',-1],['7406',-1],['7008',-1]];
-    fb.forEach(([no,dir],i)=>map.set(no+'|'+dir,{no,dir,time:i,from:dir>0?'武川':'影森',to:dir>0?'影森':'武川'}));
+    fb.forEach(([no,dir],i)=>map.set(no+'|'+dir,{no,dir,time:i,from:dir>0?'武川':'影森',to:dir>0?'影森':'武川',stops:[]}));
   }
   return [...map.values()].sort((a,b)=>(b.dir-a.dir)||(a.time-b.time)||a.no.localeCompare(b.no));
+}
+function opStationTime(t,name){
+  const st=S.api?S.api.stations:[];
+  const idx=st.findIndex(s=>s&&String(s.n||'').replace(/\(貨\)$/,'')===name);
+  if(idx<0||!t.stops)return '—';
+  const pos=t.stops.findIndex(s=>s[0]===idx);
+  if(pos<0)return '—';
+  const s=t.stops[pos],fmt=S.w&&S.w.xStr?S.w.xStr:(m=>Math.floor(m/60)+':'+String(m%60).padStart(2,'0'));
+  if(pos===0)return fmt(s[2])+'発';
+  if(pos===t.stops.length-1)return fmt(s[1])+'着';
+  if(s[3])return fmt(s[1])+'通過';
+  return s[1]===s[2]?fmt(s[1]):fmt(s[1])+'着 '+fmt(s[2])+'発';
 }
 function opRender(){
   const eff=opBaseEffective(true);
   $('opMiwa').checked=!!eff.miwa;
   $('opRows').replaceChildren(...opTrains().map(t=>{
     const tr=mk('tr');
-    const c1=mk('td','no',t.no+(t.dir>0?' 下り':' 上り')); tr.appendChild(c1);
-    tr.appendChild(mk('td',null,(t.from||'')+' → '+(t.to||'')));
+    tr.appendChild(mk('td','no',t.no+(t.dir>0?' 下り':' 上り')));
+    for(const name of ['三ヶ尻','武川','武州原谷','影森'])tr.appendChild(mk('td',null,opStationTime(t,name)));
     const td=mk('td'),sel=mk('select');
     sel.dataset.no=t.no; sel.dataset.dir=t.dir;
     sel.setAttribute('aria-label',t.no+'の扱い');
