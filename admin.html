@@ -746,7 +746,7 @@ function opCellTime(t,idx){
   if(!t.stops)return '··';
   const pos=t.stops.findIndex(s=>s[0]===idx);
   if(pos<0)return '··';
-  const s=t.stops[pos],fmt=m=>Math.floor(m/60)+String(m%60).padStart(2,'0');
+  const s=t.stops[pos],fmt=m=>{m=Math.floor(m);return Math.floor(m/60)+String(m%60).padStart(2,'0')};
   if(s[3])return 'ﾚ';
   if(pos===0)return fmt(s[2]);
   if(pos===t.stops.length-1)return fmt(s[1]);
