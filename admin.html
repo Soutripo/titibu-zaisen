@@ -794,7 +794,9 @@ function opTrains(){
 }
 function opCellTime(t,idx){
   if(!t.stops)return '··';
-  const pos=t.stops.findIndex(s=>s[0]===idx);
+  const ALT={14:39,39:14,32:40,40:32}; /* 本線と枝の同名駅は相互に引く(7402・7004の武川など) */
+  let pos=t.stops.findIndex(s=>s[0]===idx);
+  if(pos<0&&ALT[idx]!==undefined)pos=t.stops.findIndex(s=>s[0]===ALT[idx]);
   if(pos<0)return '··';
   const s=t.stops[pos],fmt=m=>{m=Math.floor(m);return Math.floor(m/60)+String(m%60).padStart(2,'0')};
   if(s[3])return s[1]===s[2]?fmt(s[1])+'ﾚ':fmt(s[1])+'/'+fmt(s[2]);
@@ -808,6 +810,7 @@ function opRender(){
   const host=$('opRows');host.replaceChildren();
   for(const dir of [1,-1]){
     const list=trains.filter(t=>t.dir===dir);
+    if(dir>0)list.sort((a,b)=>a.no.slice(2).localeCompare(b.no.slice(2))||a.no.slice(0,2).localeCompare(b.no.slice(0,2))||a.time-b.time); /* 下りは7103,7203,7303,7403…の順(かず 2026-12-07) */
     if(!list.length)continue;
     host.appendChild(mk('div','opDir',dir>0?'下り貨物時刻表':'上り貨物時刻表'));
     const wrap=mk('div','scroll');wrap.style.maxHeight='60vh';wrap.style.marginTop='0';
@@ -815,7 +818,7 @@ function opRender(){
     const hr=mk('tr');hr.appendChild(mk('th','st','駅名'));
     for(const t of list)hr.appendChild(mk('th','no',t.no));
     thead.appendChild(hr);
-    const OP_ORG=dir>0?[['mikajiri','三ヶ尻発'],['takekawa','武川発'],['kagemori','影森発']]:[['miwa','三輪発'],['haraya','原谷発']];
+    const OP_ORG=dir>0?[['mikajiri','三ヶ尻発'],['takekawa','武川発'],['kagemori','影森発']]:[['miwa','三輪発'],['haraya','原谷発'],['takekawa','武川発']];
     const OP_DST=dir>0?[['kagemori','影森'],['miwa','三輪'],['haraya','原谷'],['takekawa','武川'],['kagemori-stay','影森（留置）'],['haraya-stay','武州原谷（留置）'],['takekawa-stay','武川（留置）']]:[['mikajiri','三ヶ尻'],['takekawa','武川'],['takekawa-stay','武川（留置）']];
     const OP_LOAD=[['','積載'],['empty','空車'],['tanki','単機'],['off','運休']];
     const nmOf=i=>{ if(i===-101)return '三ヶ尻'; if(i===-102)return '三輪'; const s=st[i]; return s?String(s.n||'').replace(/\(貨\)$/,''):''; };
@@ -828,7 +831,7 @@ function opRender(){
       if(kind==='origin'){
         if(dir>0){ if(t.no==='7303')return 'takekawa'; /* 7303は武川発がデフォ(かず 2026-12-06) */ return first==='三ヶ尻'?'mikajiri':first==='武川'?'takekawa':first==='影森'?'kagemori':first==='三輪'?'miwa':''; }
         if(disp==='haraya'||disp==='takekawa-stay-up')return 'haraya';
-        return (first==='影森'||first==='三輪')?'miwa':first==='武州原谷'?'haraya':'';
+        return (first==='影森'||first==='三輪')?'miwa':first==='武州原谷'?'haraya':first==='武川'?'takekawa':'';
       }
       if(dir>0){
         if(disp==='haraya-stay')return 'haraya-stay';
