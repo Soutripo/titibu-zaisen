@@ -184,6 +184,7 @@ function boot(){
     fa.classList.add('off'); ab.hidden=true; show(cur,true);
   }
   ab.onclick=closeAdmin;
+  window.__openAdmin=showAdmin;   /* 在線モニターの「貨物調整」から直接呼ばれる窓口 */
   window.addEventListener('message',e=>{ if(e.data&&e.data.t==='chichibu-admin'&&(e.origin===location.origin||e.source===fm.contentWindow||e.source===fd.contentWindow)) showAdmin(); });
 
   function attachSwipe(win,isDiagram){
