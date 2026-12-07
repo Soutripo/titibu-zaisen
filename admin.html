@@ -811,6 +811,7 @@ function opRender(){
   for(const dir of [1,-1]){
     const list=trains.filter(t=>t.dir===dir);
     if(dir>0)list.sort((a,b)=>a.no.slice(2).localeCompare(b.no.slice(2))||a.no.slice(0,2).localeCompare(b.no.slice(0,2))||a.time-b.time); /* 下りは7103,7203,7303,7403…の順(かず 2026-12-07) */
+    else list.sort((a,b)=>{const a8=/^8/.test(a.no)?0:1,b8=/^8/.test(b.no)?0:1; if(a8!==b8)return a8-b8; if(a8===0)return a.no.localeCompare(b.no); return a.no.slice(2).localeCompare(b.no.slice(2))||a.no.slice(0,2).localeCompare(b.no.slice(0,2))||a.time-b.time;}); /* 上りは8014,7402,7004,7104,7204…の順(かず 2026-12-07) */
     if(!list.length)continue;
     host.appendChild(mk('div','opDir',dir>0?'下り貨物時刻表':'上り貨物時刻表'));
     const wrap=mk('div','scroll');wrap.style.maxHeight='60vh';wrap.style.marginTop='0';
