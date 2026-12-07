@@ -97,7 +97,8 @@ td.graycell{opacity:.35;background:#e8ebee}
           <option value="weekday">平日</option>
           <option value="saturday">土曜</option>
           <option value="sunday">日曜</option>
-          <option value="holiday">祝日</option>
+          <option value="weekday-hol">平日（翌祝）</option>
+          <option value="sunday-hol">日曜（翌祝）</option>
         </select></div>
       <div><label for="opDate">特定日の上書き(任意)</label><input type="date" id="opDate"></div>
       <div><label style="display:block">上書きを使う</label>
@@ -276,7 +277,7 @@ function buildForm(){
     return tr;
   }));
   const now=new Date(),kind=api.todayDay(now);
-  $('opPattern').value=kind==='weekday'?'weekday':(now.getDay()===6?'saturday':now.getDay()===0?'sunday':'holiday');
+  $('opPattern').value=kind==='weekday'?'weekday':(now.getDay()===6?'saturday':'sunday');
   clearForm();
 }
 /* 運行図表の臨時列車入力フォームと同じ規則: 空欄の駅は飛ばす / 片方だけなら同じ時刻 / 通過は着=発 / 時刻順に並べて重なりを確認 */
@@ -751,11 +752,12 @@ function opCollectUI(){
   });
   return o;
 }
+function opPatLayer(){ const v=$('opPattern').value; return v==='weekday-hol'?'weekday':v==='sunday-hol'?'sunday':v; } /* (翌祝)は土台パターンと同じ保存先を使う */
 function opAutoDisp(){ /* 7007・7107の留置先は翌日のダイヤで決まる(翌日が平日・土曜=影森、日祝=原谷) */
   try{ if($('opUseDate').checked&&$('opDate').value&&S.api&&S.api.todayDay){ const tm=new Date(new Date($('opDate').value+'T12:00:00').getTime()+864e5); return (tm.getDay()===6||(tm.getDay()!==0&&S.api.todayDay(tm)==='weekday'))?'kagemori':'haraya-stay'; } }catch(_){}
-  return ($('opPattern').value==='saturday'||$('opPattern').value==='holiday')?'haraya-stay':'kagemori'; }
+  const v=$('opPattern').value; return (v==='saturday'||v==='weekday-hol'||v==='sunday-hol')?'haraya-stay':'kagemori'; }
 function opBaseEffective(includeDate){
-  const pat=$('opPattern').value,base=OP_DEFAULTS[pat]||OP_DEFAULTS.weekday;
+  const pat=opPatLayer(),base=OP_DEFAULTS[pat]||OP_DEFAULTS.weekday;
   const out={miwa:base.miwa,freight:Object.assign({},base.freight),origin:{},dest:{},load:{}};
   for(const _k in out.freight)if(out.freight[_k]==='auto')out.freight[_k]=opAutoDisp();
   const st=opSettings();
@@ -766,7 +768,7 @@ function opBaseEffective(includeDate){
 }
 function opTrains(){
   const map=new Map(),base=S.api&&S.api.base,st=S.api?S.api.stations:[];
-  const day=$('opPattern').value==='weekday'?'weekday':'holiday';
+  const day=opPatLayer()==='weekday'?'weekday':'holiday';
   if(base){
     for(const t of base[day]||[]){
       if((t.type!=='freight'&&t.type!=='empty')||!/^\d{4}$/.test(t.no||'')||!Array.isArray(t.stops)||t.stops.length<2)continue; /* 貨物調整は4桁列番のみ(西武直通S3・S5などを除く) */
@@ -921,11 +923,11 @@ async function opSaveSettings(settings,msg){
 }
 function opDiffBase(){
   if($('opUseDate').checked)return opBaseEffective(false);
-  const base=OP_DEFAULTS[$('opPattern').value]||OP_DEFAULTS.weekday;
+  const base=OP_DEFAULTS[opPatLayer()]||OP_DEFAULTS.weekday;
   const r={miwa:base.miwa,freight:Object.assign({},base.freight),origin:{},dest:{},load:{}}; for(const _k in r.freight)if(r.freight[_k]==='auto')r.freight[_k]=opAutoDisp(); return r;
 }
 async function opSave(){
-  const useDate=$('opUseDate').checked,date=$('opDate').value,pat=$('opPattern').value;
+  const useDate=$('opUseDate').checked,date=$('opDate').value,pat=opPatLayer();
   if(useDate&&!/^\d{4}-\d{2}-\d{2}$/.test(date)){ opMsg('特定日の日付を入れてください',true); return; }
   const base=opDiffBase(),diff={freight:{}};
   if($('opMiwa').checked!==!!base.miwa)diff.miwa=$('opMiwa').checked;
