@@ -264,6 +264,7 @@ function boot(){
     fm.addEventListener('load',()=>{ try{ attachSwipe(fm.contentWindow); }catch(_){} });
     fm.srcdoc=SRC_MONITOR; frames.appendChild(fm);
     let tab='d'; try{ tab=sessionStorage.getItem('chichibuTab')||'d'; }catch(_){}
+    if(window.__startView==='m') tab='m';   /* exe版は起動時に在線モニター(同期)を最初に出す */
     show(tab==='m'?'m':'d',true);
     toast('どこでも4回タップすると、運行図表と在線モニターを切り替えられます',3200);
   });
