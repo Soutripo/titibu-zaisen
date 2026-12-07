@@ -105,6 +105,7 @@ thead th{background:#D4D0C8;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #FF
 #login button{width:112px;display:block;margin:0 auto}
 #login{margin:0 auto;position:relative;top:50vh;transform:translateY(-55%)}
 body.adminmax #main{max-width:none;margin:0}
+body.embedded .winbar{padding-right:108px}
 .hint{color:#333}
 </style>
 </head>
@@ -1072,6 +1073,7 @@ $('dlDiagram').addEventListener('click',()=>{ if(S.diagramHtml)downloadText('dia
 /* タイトルバーのボタン: □=この画面を全画面に広げる / ×=在線・図表に戻る */
 (function(){var mx=document.getElementById('wbMax'),cl=document.getElementById('wbClose');
  if(mx)mx.addEventListener('click',function(){document.body.classList.toggle('adminmax')});
+ try{if(window.parent!==window)document.body.classList.add('embedded')}catch(_){}
  if(cl)cl.addEventListener('click',function(){try{if(window.parent&&window.parent!==window&&typeof window.parent.__closeAdmin==='function'){window.parent.__closeAdmin();return}}catch(_){}
   try{window.parent.postMessage({t:'chichibu-admin-close'},'*')}catch(_){}});})()
 </script>
