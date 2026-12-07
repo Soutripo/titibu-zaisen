@@ -103,6 +103,8 @@ thead th{background:#D4D0C8;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #FF
 #login h1{background:linear-gradient(90deg,#000080,#1084D0);color:#fff;font-size:13px;padding:4px 8px;margin:0 0 10px}
 #login form,#login .hint,#login .msg{margin-left:14px;margin-right:14px}
 #login button{width:112px;display:block;margin:0 auto}
+#login{margin:0 auto;position:relative;top:50vh;transform:translateY(-55%)}
+body.adminmax #main{max-width:none;margin:0}
 .hint{color:#333}
 </style>
 </head>
@@ -119,7 +121,7 @@ thead th{background:#D4D0C8;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #FF
 </div>
 
 <div id="main" hidden>
-  <div class="winbar"><span class="wt">臨時列車の登録・運転調整</span><span class="capbtn">－</span><span class="capbtn">□</span><span class="capbtn">×</span></div>
+  <div class="winbar"><span class="wt">臨時列車の登録・運転調整</span><span class="capbtn" id="wbMax" title="全画面">□</span><span class="capbtn" id="wbClose" title="戻る">×</span></div>
   <header><h1>臨時列車の登録・運転調整</h1><button type="button" class="sub" id="logout">ログアウト</button></header>
 
   <section>
@@ -1065,6 +1067,13 @@ $('dlDiagram').addEventListener('click',()=>{ if(S.diagramHtml)downloadText('dia
  var h=document.querySelector('#main header h1');if(h)h.textContent=t;
  var wt=document.querySelector('.winbar .wt');if(wt)wt.textContent=t;
  document.title=t;})()
+</script>
+<script>
+/* タイトルバーのボタン: □=この画面を全画面に広げる / ×=在線・図表に戻る */
+(function(){var mx=document.getElementById('wbMax'),cl=document.getElementById('wbClose');
+ if(mx)mx.addEventListener('click',function(){document.body.classList.toggle('adminmax')});
+ if(cl)cl.addEventListener('click',function(){try{if(window.parent&&window.parent!==window&&typeof window.parent.__closeAdmin==='function'){window.parent.__closeAdmin();return}}catch(_){}
+  try{window.parent.postMessage({t:'chichibu-admin-close'},'*')}catch(_){}});})()
 </script>
 </body>
 </html>

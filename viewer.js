@@ -14,7 +14,7 @@ const VIEWER_CSS=`
     font-size:14px;font-weight:700;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .25s}
   #toast.on{opacity:1}
   #err{display:none;padding:12px 16px;color:#fff;background:#b2452c;font-size:13px}
-  #adminBack{position:fixed;top:10px;right:10px;z-index:40;font:inherit;font-size:15px;font-weight:700;padding:9px 18px;border-radius:22px;border:1px solid #14557a;background:#1f77a6;color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer}
+  #adminBack{position:fixed;top:10px;right:10px;z-index:40;font-family:"MS UI Gothic","ＭＳ Ｐゴシック",sans-serif;font-size:13px;padding:5px 16px;border-radius:0;border:0;background:#D4D0C8;color:#000;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #FFFFFF,inset -2px -2px #808080,inset 2px 2px #DFDFDF;cursor:pointer}
 #exPop,#infoPop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #exPop .ex-box,#infoPop .ex-box{width:min(480px,100%);max-height:86vh;max-height:86dvh;overflow:auto;background:#fff;color:#1f2d3a;border:2px solid #1f77a6;border-radius:6px;box-shadow:0 6px 28px rgba(0,0,0,.45)}
 #exPop .ex-head,#infoPop .ex-head{background:#1f77a6;color:#fff;font-size:18px;font-weight:700;padding:12px 16px}
@@ -187,7 +187,9 @@ function boot(){
   }
   ab.onclick=closeAdmin;
   window.__openAdmin=showAdmin;   /* 在線モニターの「貨物調整」から直接呼ばれる窓口 */
+  window.__closeAdmin=closeAdmin; /* 管理画面のタイトルバーの × から呼ばれる窓口 */
   window.addEventListener('message',e=>{ if(e.data&&e.data.t==='chichibu-admin'&&(e.origin===location.origin||e.source===fm.contentWindow||e.source===fd.contentWindow)) showAdmin(e.data.mode); });
+  window.addEventListener('message',e=>{ if(e.data&&e.data.t==='chichibu-admin-close'&&(e.origin===location.origin||e.source===fa.contentWindow)) closeAdmin(); });
 
   function attachSwipe(win,isDiagram){
     let g=null;
