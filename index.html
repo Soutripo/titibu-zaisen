@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#070d16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="秩父鉄道">
 <title>運行図表</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231f77a6%22/%3E%3Cg stroke=%22%23fff%22 fill=%22none%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M10 15H54M10 27H54M10 39H54M10 51H54%22 stroke-width=%221.6%22 opacity=%22.55%22/%3E%3Cpath d=%22M12 12L28 27H34L52 53%22 stroke-width=%224%22/%3E%3Cpath d=%22M14 53L30 39H36L50 12%22 stroke-width=%224%22 stroke-dasharray=%220%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAEdUlEQVR4nMSXe1BUVRzHv+e6G0LykOHpgwUJJSZIMBuEkMiQyKIcS6UMTUmnqCmrCf9oev2FTmaN1UwEOTRhZRExjMPDQXsAwQzVgoJAoAQLLtDAQui6sNzrOUfXgX1eWV0/M3fm3HvO+f1+5/we51wFZhD6WqmP6KbfC0jxRMJKEBKAm4EkDUkEaoA0CAb3Qz0fb9SZuoipsST3m3RBEgoIwSLcQiQJAyIRszX7t1VcN2BpbnGaAFIJFzIN8VFmBAnZV7wQEloJSDBcCN+JKUW0AiLZTrfdpcoZzNWC0pglsIAz7/zpxVT+BHi6wxkEquW73evw+1sZNkZI8QINAgsDlAoBcSo//JyzHiG+CzBXtt4fjvhlAdBPGa32M90KuheqmR9XBHmj4nQfX/0iHw9UvJqOovpODE9cxo3AVvZ6agxvtw2M4vnEFajt0uKfwbEZFhAVUeUelawJWOCmwNe7UhAX4odx/RSeKajBmf5RyCU7KRJvb4hF1/A4Uj86zoLOuqG2BEwYjMjMP4m6rkF4uStxbM/DSAgPhBzclfOQkxLF2werWmwqt2sAw2CcxvavTuF4Sy887lCgaOeDSI1aDEfseiASCz3ccPaCDhVn+uyOFRzIglGUkHO0Dt83nYNynoAvnkvCEytVNsd7zldid/LdvH2gqtmReCggk9wfG2ksTOIF6ttPtibw2Bi9NMn7as7243T/CG/vocq9qBHNmhGcah9wKNciCFkWJIQH2ZywNiIIKZGzjwuROjn/t3Zu4N7UaL5TR+o60TsyMWucRRbAyg50aMf4Y4sjdR3YEBOCiABv/r7M3xMZ96qwjhrFFDDl9d2DeL/8T8hBtgtmwoLSBC12CPPzRPRiX4RfMyqvQi1blsMgdARLsZziOhqsIi8+Tf8Oo0UzInu+0wYwJmm6CuSqKFa6WRGTy5xcwEheHoxYmgkMVu/Z6of/v8xL+HsZ9+HNHxpkybEwwFEWMB6iAZcUYTmmTN2DbfEReGpVGHeJeTA7nQUKusyDm9dw5Sz1Cms7cNFw9aTrHh5DeXMvGs8P4custUi/ZykOVDZj5KIB9pDtgjtpKS7ckXzteJ1GdtGv/Jww50RbP0r+Oo9NcWE4tGUNLeW/2JUrKwiDvNxRSu8GTDnz86bPq60qN/FuWRP6dZd4nLA7gVMGRAX7oPyVR7A80Bud1H+PH65E2wWd3TnsJH3j2B88Rd95LI7fK+ZkQOJdgSh5aT38Peej4dwQNn5WDe24HnJg4wtr2/kpejgzkRcsa7AYYHt5/aA3ZUHMEl88GRvK7+2ssJxo02Dz6nDcCNoxPf6jN6lV9HpXkJWMvEq1eRYMKiRJUhNC0kxfTFnQ9sHTXPmnJ1vxYXUL5kp9txZlL6dhdai/RQoy3WwHWOFOM5+YW9JIK5yIqlYNnIHFy5b8Gn5LsoKaBO37NtRNFP+mTvKBK5EknUEQYgVtXmbPtCDshIsRCXYw3TwLNHmZpexfjf0u4RbDdDBdffufLWPvs5LjdvyeXwEAAP//kF1bhgAAAAZJREFUAwCjT8CzC+giAAAAAABJRU5ErkJggg==">
@@ -146,5 +152,6 @@ function loadViewer(){
   idEl.focus();
 })();
 </script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body>
 </html>
