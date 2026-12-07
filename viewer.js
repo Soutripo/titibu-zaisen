@@ -173,9 +173,11 @@ function boot(){
   const ab=document.createElement('button'); ab.id='adminBack'; ab.textContent='◀ 戻る'; ab.hidden=true;
   document.body.appendChild(ab);
   let adminOpen=false;
-  function showAdmin(){
+  let adminUrl='';
+  function showAdmin(mode){
     if(adminOpen) return; adminOpen=true;
-    if(!fa.getAttribute('src')) fa.src='admin.html';
+    const url='admin.html'+(mode?('?mode='+mode):'');
+    if(adminUrl!==url){ adminUrl=url; fa.src=url; }
     fd.classList.add('off'); fm.classList.add('off'); fa.classList.remove('off');
     ab.hidden=false; document.title='秩父鉄道 管理';
   }
@@ -185,7 +187,7 @@ function boot(){
   }
   ab.onclick=closeAdmin;
   window.__openAdmin=showAdmin;   /* 在線モニターの「貨物調整」から直接呼ばれる窓口 */
-  window.addEventListener('message',e=>{ if(e.data&&e.data.t==='chichibu-admin'&&(e.origin===location.origin||e.source===fm.contentWindow||e.source===fd.contentWindow)) showAdmin(); });
+  window.addEventListener('message',e=>{ if(e.data&&e.data.t==='chichibu-admin'&&(e.origin===location.origin||e.source===fm.contentWindow||e.source===fd.contentWindow)) showAdmin(e.data.mode); });
 
   function attachSwipe(win,isDiagram){
     let g=null;

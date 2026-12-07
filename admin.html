@@ -73,6 +73,38 @@
 tr.grayrow{opacity:.35;background:#e8ebee}
 td.graycell{opacity:.35;background:#e8ebee}
 </style>
+<style>
+/* 2000年風スキン */
+body{background:#3A6EA5;font-family:"MS UI Gothic","ＭＳ Ｐゴシック","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:13px;line-height:1.55;color:#000}
+#main{max-width:1060px;margin:14px auto;background:#D4D0C8;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #DFDFDF,inset -2px -2px #808080,inset 2px 2px #FFFFFF;padding:3px}
+.winbar{display:flex;align-items:center;gap:2px;background:linear-gradient(90deg,#000080,#1084D0);color:#fff;font-weight:700;font-size:13px;padding:3px 3px 3px 7px}
+.winbar .wt{flex:1}
+.winbar .capbtn{width:16px;height:14px;background:#D4D0C8;color:#000;font-size:9px;line-height:13px;text-align:center;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #FFFFFF,inset -2px -2px #808080,inset 2px 2px #DFDFDF;font-weight:700}
+#main header{margin:0;padding:10px 12px 2px}
+#main h1{font-size:15px}
+section{background:transparent;border:0;border-radius:0;box-shadow:inset -1px -1px #FFFFFF,inset 1px 1px #808080,inset -2px -2px #DFDFDF,inset 2px 2px #404040;margin:20px 10px 14px;padding:16px 12px 12px;position:relative}
+section>h2{position:absolute;top:-9px;left:10px;background:#D4D0C8;padding:0 4px;border:0;font-size:13px;margin:0}
+label{color:#333}
+input,select,#xwTa{border:0;border-radius:0;background:#fff;color:#000;box-shadow:inset -1px -1px #FFFFFF,inset 1px 1px #808080,inset -2px -2px #DFDFDF,inset 2px 2px #0A0A0A;padding:4px}
+input[type=checkbox]{box-shadow:none;background:transparent;width:15px;height:15px;accent-color:#000080}
+button{background:#D4D0C8;color:#000;border:0;border-radius:0;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #FFFFFF,inset -2px -2px #808080,inset 2px 2px #DFDFDF;font-weight:400;padding:5px 16px}
+button:active{box-shadow:inset -1px -1px #FFFFFF,inset 1px 1px #0A0A0A,inset -2px -2px #DFDFDF,inset 2px 2px #808080}
+button.sub{background:#D4D0C8;color:#000}
+button.del{background:#D4D0C8;color:var(--bad)}
+.chip{background:#D4D0C8;border:0;border-radius:0;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #FFFFFF,inset -2px -2px #808080,inset 2px 2px #DFDFDF}
+.chip button{box-shadow:none;background:transparent}
+.scroll{border:0;border-radius:0;background:#fff;box-shadow:inset -1px -1px #FFFFFF,inset 1px 1px #808080,inset -2px -2px #DFDFDF,inset 2px 2px #0A0A0A;padding:2px}
+thead th{background:#D4D0C8;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #FFFFFF,inset -2px -2px #808080,inset 2px 2px #DFDFDF;font-weight:400}
+.opTt{background:#fff;box-shadow:inset -1px -1px #FFFFFF,inset 1px 1px #808080,inset -2px -2px #DFDFDF,inset 2px 2px #0A0A0A}
+.opTt th.st,.opTt td.st{background:#D4D0C8}
+#xwResult{border:0;border-radius:0;background:#fff;box-shadow:inset -1px -1px #FFFFFF,inset 1px 1px #808080,inset -2px -2px #DFDFDF,inset 2px 2px #0A0A0A}
+.xw-h{background:#D4D0C8}
+#login{max-width:400px;background:#D4D0C8;border:0;border-radius:0;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #DFDFDF,inset -2px -2px #808080,inset 2px 2px #FFFFFF;padding:3px}
+#login h1{background:linear-gradient(90deg,#000080,#1084D0);color:#fff;font-size:13px;padding:4px 8px;margin:0 0 10px}
+#login form,#login .hint,#login .msg{margin-left:14px;margin-right:14px}
+#login button{width:112px;display:block;margin:0 auto}
+.hint{color:#333}
+</style>
 </head>
 <body>
 <div id="login">
@@ -87,6 +119,7 @@ td.graycell{opacity:.35;background:#e8ebee}
 </div>
 
 <div id="main" hidden>
+  <div class="winbar"><span class="wt">臨時列車の登録・運転調整</span><span class="capbtn">－</span><span class="capbtn">□</span><span class="capbtn">×</span></div>
   <header><h1>臨時列車の登録・運転調整</h1><button type="button" class="sub" id="logout">ログアウト</button></header>
 
   <section>
@@ -1023,6 +1056,15 @@ $('encBtn').addEventListener('click',()=>encryptMonitor('monitor'));
 $('encBtnD').addEventListener('click',()=>encryptMonitor('diagram'));
 $('dlDiagram').addEventListener('click',()=>{ if(S.diagramHtml)downloadText('diagram.html',S.diagramHtml); });
 
+</script>
+<script>
+/* exe版からのモード指定: freight=貨物調整のみ / train=列車調整(臨時登録など)のみ */
+(function(){var m=new URLSearchParams(location.search).get('mode');if(m!=='freight'&&m!=='train')return;
+ document.querySelectorAll('#main section').forEach(function(sec,i){var keep=m==='freight'?(i===0):(i>=1&&i<=3);if(!keep)sec.style.display='none';});
+ var t=m==='freight'?'貨物調整':'列車調整';
+ var h=document.querySelector('#main header h1');if(h)h.textContent=t;
+ var wt=document.querySelector('.winbar .wt');if(wt)wt.textContent=t;
+ document.title=t;})()
 </script>
 </body>
 </html>
