@@ -184,7 +184,7 @@ function boot(){
     fa.classList.add('off'); ab.hidden=true; show(cur,true);
   }
   ab.onclick=closeAdmin;
-  window.addEventListener('message',e=>{ if(e.origin===location.origin&&e.data&&e.data.t==='chichibu-admin') showAdmin(); });
+  window.addEventListener('message',e=>{ if(e.data&&e.data.t==='chichibu-admin'&&(e.origin===location.origin||e.source===fm.contentWindow||e.source===fd.contentWindow)) showAdmin(); });
 
   function attachSwipe(win,isDiagram){
     let g=null;
