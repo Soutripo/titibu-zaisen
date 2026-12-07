@@ -14,6 +14,7 @@ const VIEWER_CSS=`
     font-size:14px;font-weight:700;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .25s}
   #toast.on{opacity:1}
   #err{display:none;padding:12px 16px;color:#fff;background:#b2452c;font-size:13px}
+  #adminBack{position:fixed;top:10px;right:10px;z-index:40;font:inherit;font-size:15px;font-weight:700;padding:9px 18px;border-radius:22px;border:1px solid #14557a;background:#1f77a6;color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.35);cursor:pointer}
 #exPop,#infoPop{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 #exPop .ex-box,#infoPop .ex-box{width:min(480px,100%);max-height:86vh;max-height:86dvh;overflow:auto;background:#fff;color:#1f2d3a;border:2px solid #1f77a6;border-radius:6px;box-shadow:0 6px 28px rgba(0,0,0,.45)}
 #exPop .ex-head,#infoPop .ex-head{background:#1f77a6;color:#fff;font-size:18px;font-weight:700;padding:12px 16px}
@@ -166,6 +167,24 @@ function boot(){
     try{ fm.contentWindow.document.querySelectorAll('.modal-overlay').forEach(o=>o.click()); }catch(_){}
   }
   function go(which){ if(which!==cur) show(which); else toast(which==='m'?'これ以上右はありません':'これ以上左はありません'); }
+  /* ---- 貨物調整(admin.html)を別タブ/別ブラウザに飛ばさず、この画面の中で開く ---- */
+  const fa=document.createElement('iframe'); fa.id='fa'; fa.title='管理'; fa.className='off';
+  frames.appendChild(fa);
+  const ab=document.createElement('button'); ab.id='adminBack'; ab.textContent='◀ 戻る'; ab.hidden=true;
+  document.body.appendChild(ab);
+  let adminOpen=false;
+  function showAdmin(){
+    if(adminOpen) return; adminOpen=true;
+    if(!fa.getAttribute('src')) fa.src='admin.html';
+    fd.classList.add('off'); fm.classList.add('off'); fa.classList.remove('off');
+    ab.hidden=false; document.title='秩父鉄道 管理';
+  }
+  function closeAdmin(){
+    if(!adminOpen) return; adminOpen=false;
+    fa.classList.add('off'); ab.hidden=true; show(cur,true);
+  }
+  ab.onclick=closeAdmin;
+  window.addEventListener('message',e=>{ if(e.origin===location.origin&&e.data&&e.data.t==='chichibu-admin') showAdmin(); });
 
   function attachSwipe(win,isDiagram){
     let g=null;
