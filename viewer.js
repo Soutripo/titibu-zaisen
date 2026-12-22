@@ -408,13 +408,14 @@ function infoFmt(v){
   if(typeof v==='string'&&!isNaN(d.getTime())&&/\d{4}/.test(v)) return (d.getMonth()+1)+'月'+d.getDate()+'日 '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
   return String(v);
 }
-function infoPopup(text,last){
+function infoPopup(text,last,delayMin){
   const mk=(tag,cls,txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!==undefined) e.textContent=txt; return e; };
   infoClose();
   const el=mk('div'); el.id='infoPop'; el.setAttribute('role','dialog'); el.setAttribute('aria-modal','true'); el.setAttribute('aria-labelledby','infoPopT');
   const box=mk('div','ex-box'), h=mk('div','ex-head','⚠ 運行情報'); h.id='infoPopT'; box.appendChild(h);
   const upd=infoFmt(last); if(upd) box.appendChild(mk('div','ex-sub','更新: '+upd));
   box.appendChild(mk('div','ex-text',text||'運行情報があります(内容を取得できませんでした)'));
+  if(delayMin!=null&&delayMin!==''&&!/最大\s*\d+\s*分/.test(text||'')) box.appendChild(mk('div','ex-sub','最大'+delayMin+'分遅れ'));
   const foot=mk('div','ex-foot'), b=mk('button',null,'閉じる'); b.type='button'; b.addEventListener('click',infoClose); foot.appendChild(b); box.appendChild(foot);
   el.appendChild(box); document.body.appendChild(el); b.focus();
 }
@@ -423,10 +424,10 @@ function infoWatch(){
   if(!p||!p.data||p.at===IN.at) return;                           // 新しく取得された結果だけを見る
   IN.at=p.at;
   const d=p.data, delay=d.status==='delay', text=String(d.text==null?'':d.text).trim();
-  const sig=delay?('delay|'+text):'normal';
+  const sig=delay?('delay|'+text+'|'+(d.delayMinutes==null?'':d.delayMinutes)):'normal';
   if(sig===IN.sig) return;                                        // 同じ内容では出し直さない(5秒ごとの取得でも)
   IN.sig=sig;
-  if(delay) infoPopup(text,d.lastUpdate); else infoClose();
+  if(delay) infoPopup(text,d.lastUpdate,d.delayMinutes); else infoClose();
 }
 function infoStart(){ infoWatch(); setInterval(infoWatch,1000); }
 
