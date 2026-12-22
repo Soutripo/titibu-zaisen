@@ -193,6 +193,7 @@ body.embedded .winbar{padding-right:108px}
   <section>
     <h2>登録済みの臨時列車</h2>
     <label style="display:inline-block;color:var(--ink);font-size:14px"><input type="checkbox" id="showPast"> 運転日を過ぎたものも表示</label>
+    <label style="display:inline-block;color:var(--ink);font-size:14px;margin-left:14px"><input type="checkbox" id="byMonth"> 月集約</label>
     <div class="scroll" style="max-height:none"><table id="list"><thead><tr><th>運転日</th><th>列車</th><th>区間</th><th>備考</th><th></th></tr></thead><tbody id="listBody"></tbody></table></div>
     <div id="listMsg" class="msg"></div>
   </section>
@@ -423,7 +424,7 @@ async function refresh(){
 }
 function renderList(){
   const body=$('listBody'), today=todayStr(), all=$('showPast').checked, rows=S.list.filter(r=>all||r.opDate>=today);
-  body.replaceChildren(...rows.map(r=>{
+  const mkRow=r=>{
     const tr=mk('tr',r.opDate<today?'past':''); tr.appendChild(mk('td','o',r.opDate+(r.opDate===today?'(今日)':'')));
     tr.appendChild(mk('td',null,(r.no||'番号なし')+'  '+(S.api.types[r.type]?S.api.types[r.type].label:r.type)));
     tr.appendChild(mk('td',null,route(r.stops))); tr.appendChild(mk('td',null,(r.note||'')+(r.stay?' ['+({kagemori:'影森留置',haraya:'原谷留置',takekawa:'武川留置'}[r.stay]||r.stay)+']':'')));
@@ -432,12 +433,26 @@ function renderList(){
     btn('複製','sub',()=>{ fill(r); S.editing=null; S.daysAuto=true; dateW.set([]); $('d_weekday').checked=false; $('d_holiday').checked=false; dayHint(); flash('複製しました。運転日を入れて登録してください'); });
     btn('削除','del',async()=>{ if(!confirm(r.opDate+' '+(r.no||'番号なし')+' の登録を削除します。よろしいですか?')) return; try{ await gas('xdel',{id:r.id}); if(S.editing===r.id) clearForm(); await refresh(); }catch(e){ $('listMsg').textContent=e.message; $('listMsg').className='msg bad'; } });
     tr.appendChild(op); return tr;
-  }));
-  if(!rows.length){ const tr=mk('tr'), td=mk('td',null,'登録はありません'); td.colSpan=5; tr.appendChild(td); body.appendChild(tr); }
+  };
+    if(!rows.length){ body.replaceChildren(); const tr=mk('tr'), td=mk('td',null,'登録はありません'); td.colSpan=5; tr.appendChild(td); body.appendChild(tr); return; }
+  if(!$('byMonth')||!$('byMonth').checked){ body.replaceChildren(...rows.map(mkRow)); return; }
+  const groups=new Map();
+  rows.forEach(r=>{ const k=String(r.opDate||'').slice(0,7); if(!groups.has(k))groups.set(k,[]); groups.get(k).push(r); });
+  const els=[];
+  [...groups.keys()].sort().forEach(k=>{
+    const g=groups.get(k), open=!!(S.openMonths&&S.openMonths.has(k));
+    const htr=mk('tr','mhead'), htd=mk('td',null,(open?'\u25BC ':'\u25B6 ')+k.replace('-','年')+'月（'+g.length+'件）');
+    htd.colSpan=5; htd.style.cssText='font-weight:bold;background:rgba(0,0,0,.07);cursor:pointer;padding:6px 8px';
+    htr.appendChild(htd);
+    htr.addEventListener('click',()=>{ if(!S.openMonths)S.openMonths=new Set(); if(S.openMonths.has(k))S.openMonths.delete(k); else S.openMonths.add(k); renderList(); });
+    els.push(htr);
+    if(open) g.forEach(r=>els.push(mkRow(r)));
+  });
+  body.replaceChildren(...els);
 }
 
 $('rows').addEventListener('input',sum); $('rows').addEventListener('change',sum);
-$('save').addEventListener('click',save); $('clear').addEventListener('click',clearForm); $('showPast').addEventListener('change',renderList);
+$('save').addEventListener('click',save); $('clear').addEventListener('click',clearForm); $('showPast').addEventListener('change',renderList); $('byMonth').addEventListener('change',renderList);
 
 /* ================================================================
    運転日の入力: 年は4桁、5桁目を打つと月に移り、月の次は日に移る。「〜」で最終日を入れると、その間の日をまとめて追加できる
