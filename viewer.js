@@ -26,10 +26,14 @@ const VIEWER_CSS=`
 #exPop .ex-note,#infoPop .ex-note{margin-top:2px;font-size:13px;color:#456}
 #exPop .ex-foot,#infoPop .ex-foot{padding:12px 16px;text-align:right}
 #exPop button,#infoPop button{font:inherit;font-size:16px;font-weight:700;padding:8px 28px;border:1px solid #1f77a6;background:#1f77a6;color:#fff;border-radius:4px;cursor:pointer}
-#infoPop{z-index:31;background:rgba(0,0,0,.6)}
-#infoPop .ex-box{border-color:#b2452c}
-#infoPop .ex-head{background:#b2452c}
-#infoPop .ex-text{padding:12px 16px 4px;font-size:16px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+#infoPop{z-index:31;background:rgba(0,0,0,.6);font-family:"MS UI Gothic","ＭＳ Ｐゴシック",sans-serif}
+#infoPop .ex-box{background:#D4D0C8;color:#000;border:0;border-radius:0;padding:3px;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #DFDFDF,inset -2px -2px #808080,inset 2px 2px #FFFFFF,0 6px 28px rgba(0,0,0,.45)}
+#infoPop .ex-head{background:linear-gradient(90deg,#000080,#1084D0);color:#fff;font-size:14px;font-weight:700;padding:4px 8px}
+#infoPop .ex-sub{padding:10px 12px 2px;font-size:13px;color:#000}
+#infoPop .ex-text{margin:8px 12px 4px;padding:10px 12px;background:#fff;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word;box-shadow:inset -1px -1px #FFFFFF,inset 1px 1px #808080,inset -2px -2px #DFDFDF,inset 2px 2px #0A0A0A}
+#infoPop .ex-foot{padding:10px 12px 12px;text-align:center}
+#infoPop button{font-family:inherit;font-size:14px;font-weight:400;padding:5px 32px;border:0;border-radius:0;background:#D4D0C8;color:#000;box-shadow:inset -1px -1px #0A0A0A,inset 1px 1px #FFFFFF,inset -2px -2px #808080,inset 2px 2px #DFDFDF;cursor:pointer}
+#infoPop button:active{box-shadow:inset -1px -1px #FFFFFF,inset 1px 1px #0A0A0A,inset -2px -2px #DFDFDF,inset 2px 2px #808080}
 `;
 /* 表示に必要な部品(CSS と #err / #frames / #toast)は、表示するときにここで作る */
 function ensureDom(){
