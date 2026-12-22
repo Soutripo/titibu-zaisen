@@ -267,8 +267,10 @@ function boot(){
     window.__SCHEDULES=buildSchedules(api);
     fm.addEventListener('load',()=>{ try{ attachSwipe(fm.contentWindow); }catch(_){} });
     fm.srcdoc=SRC_MONITOR; frames.appendChild(fm);
-    let tab='d'; try{ tab=sessionStorage.getItem('chichibuTab')||'d'; }catch(_){}
-    if(window.__startView==='m') tab='m';   /* exe版は起動時に在線モニター(同期)を最初に出す */
+    let tab='d',savedTab=null; try{ savedTab=sessionStorage.getItem('chichibuTab'); tab=savedTab||'d'; }catch(_){}
+    /* exe版とスマホアプリ(PWA)版は、開いたときに在線モニターを最初に出す(セッション内の復元は除く) */
+    let standalone=false; try{ standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true; }catch(_){}
+    if(window.__startView==='m'||(standalone&&!savedTab)) tab='m';
     show(tab==='m'?'m':'d',true);
     toast('どこでも4回タップすると、運行図表と在線モニターを切り替えられます',3200);
   });
@@ -434,6 +436,14 @@ function infoWatch(){
   if(delay) infoPopup(text,d.lastUpdate,d.delayMinutes); else infoClose();
 }
 function infoStart(){ infoWatch(); setInterval(infoWatch,1000); }
+/* 在線バッジ・図表バナーをタッチしたときに、運行情報ポップアップを出す */
+window.__showTrainInfo=function(){
+  let p; try{ p=window.__trainInfo; }catch(_){ return; }
+  if(!p||!p.data) return;
+  const d=p.data, text=String(d.text==null?'':d.text).trim();
+  if(d.status==='delay') infoPopup(text,d.lastUpdate,d.delayMinutes);
+  else infoPopup(text||'平常通り運転しています。',d.lastUpdate,null);
+};
 
 
 /* ===== 編成のサーバー同期 =====
