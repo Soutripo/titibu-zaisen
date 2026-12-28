@@ -563,6 +563,14 @@ function fmPublish(){
     try{ fm&&fm.contentWindow&&fm.contentWindow.dispatchEvent(new Event('formations-changed')); }catch(_){}
   }catch(_){}
 }
+/* 在線モニターの行路表から編成を入れたとき、図表へ反映してサーバー同期へ回す */
+window.__setFormation=async function(day,key,value){
+  if(!FM.api||typeof FM.api.setFormation!=='function') return false;
+  if(!FM.ready) await fmSync(true);
+  const ok=FM.api.setFormation(day,key,value);
+  if(ok){ fmPublish(); fmSync(false); }
+  return !!ok;
+};
 function fmStart(){
   if(FM.started) return; FM.started=true;
   const fd=document.getElementById('fd'); if(!fd) return;
