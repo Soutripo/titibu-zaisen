@@ -148,7 +148,7 @@ function boot(){
       try{ fd.contentWindow&&fd.contentWindow.dispatchEvent(new Event('traininfo-changed')); }catch(_){}
     }catch(err){ console.error('運行情報の取得に失敗しました:',err); }
   }
-  pollInfo(); setInterval(pollInfo,60000);
+  const pollLoop=()=>{pollInfo();setTimeout(pollLoop,60000+Math.random()*20000)}; setTimeout(pollLoop,Math.random()*10000);
 
   /* ---- 画面の切り替え: 4回タップ(もう一方の画面へ)/ 予備: 三本指で大きく横にスワイプ ---- */
   const NAMES={d:'運行図表',m:'在線モニター'};
