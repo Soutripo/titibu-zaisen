@@ -455,7 +455,7 @@ window.__showTrainInfo=function(){
    編成の「今日」は翌日1:00で切り替わります(その日の編成は翌日1時に全部消す、という約束)。
    端末に残っている編成には持ち主の日付(owner)を付け、今日のものでなければサーバー反映の前に空にします。
    これをしないと、前日の編成が今日のものとして表示され、勘違いの元になります。 */
-const FM_POLL_MS=5*60*1000, FM_CHECK_MS=20*1000, FM_WATCH_MS=3*1000;
+const FM_POLL_MS=60*1000, FM_CHECK_MS=20*1000, FM_WATCH_MS=3*1000;
 const FM={sig:null,localSig:null,last:0,busy:false,pushOk:true,started:false,api:null,date:null,ready:false};
 const fmSig=(day,forms)=>day+'|'+JSON.stringify(forms||{});
 /* 編成の営業日: 1:00までは前日扱い(運行図表の gyToday() とは別に、編成だけ1時切り替え) */
